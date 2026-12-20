@@ -82,13 +82,13 @@
       </linearGradient></defs>`;
     }
     s += `<rect width="${w}" height="${h}" rx="${rx}" fill="url(#sp-copper)" stroke="#3a1c0c" stroke-width="2"/>`;
-    // Sight glass behind the bands. With a temperature it is a thermometer: it fills from fill_min
-    // (default 20) up to fill_to (number or value spec, e.g. the target temperature; default 60)
+    // Sight glass behind the bands. With a temperature it is a thermometer from temperature.min
+    // (default 20) to temperature.max (number or value spec, e.g. the target temperature; default 60)
     const gx = w - 18, gy = P(2.2), gH = h - P(2.2) - 14;
     s += `<rect x="${gx - 2}" y="${gy - 2}" width="12" height="${gH + 4}" rx="5" fill="url(#sp-brass)"/>`;
     s += `<rect x="${gx}" y="${gy}" width="8" height="${gH}" rx="4" fill="#e9f3ee" fill-opacity=".25"/>`;
     const fill = c.level !== undefined ? asSpec(c.level)
-      : c.temperature !== undefined ? { ...asSpec(c.temperature), min: c.fill_min ?? 20, max: c.fill_to ?? 60 } : null;
+      : c.temperature !== undefined ? { min: 20, max: 60, ...asSpec(c.temperature) } : null;
     if (fill) {
       const paint = c.level !== undefined ? "fill: var(--pw-water)" : `fill: url(#${gid})`;
       s += `<rect x="${gx + 1}" y="${gy + 1}" width="6" height="0" rx="3" style="${paint}" ${ctx.bind("level", fill, { y: gy + 1, h: gH - 2 })}/>`;

@@ -98,14 +98,16 @@ Clicking a value opens its entity. On touch devices two fingers zoom and a doubl
 ## Own themes and symbols
 
 Colours per card with `theme_vars`. Whole themes and new symbols are JavaScript resources that
-call `window.Pipeworks.registerTheme` or `window.Pipeworks.registerComponent`. YAML cannot carry
-SVG, so a config pasted from elsewhere stays data.
+call `window.Pipeworks.registerTheme` or `window.Pipeworks.registerComponent`. This JavaScript API
+is experimental and may change in any release. YAML cannot carry SVG, so a config pasted from
+elsewhere stays data.
 
 ## Development
 
 `tools/render.py <config> <out.png>` renders a config with live data in headless Chrome
 (`--states file.csv` for made-up data). `tools/render_gallery.sh` renders `docs/gallery`.
-`tools/check_geometry.py` compares component positions and pipe paths of all example configs
+`tools/validate.py <config> --entities <export.csv>` runs the card's validation, its layout
+check and an entity check, for agents that can run commands. `tools/check_geometry.py` compares component positions and pipe paths of all example configs
 with `tests/geometry/`, so a change that would move existing diagrams shows up before release.
 
 ## License

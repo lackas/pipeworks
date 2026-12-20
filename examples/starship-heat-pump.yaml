@@ -120,7 +120,7 @@ components:
     at: [1.5, 5.2]
     size: [11, 4.6]
     title: FIREPLACE
-    tap: climate.dfgt_03mcb23
+    tap_action: { action: more-info, entity: climate.dfgt_03mcb23 }
     running: { entity: climate.dfgt_03mcb23, state: heat }
     values:
       - { label: Gas now, entity: sensor.hmip_gaszahler_currentgasflow, decimals: 2 }
@@ -139,8 +139,8 @@ components:
     at: [26.5, 5.2]
     size: [6.5, 6]
     title: HOT WATER
-    temperature: sensor.cu401b_g_dhw_storage_temperature
-    fill_to: number.cu401b_g_dhw_temperature   # sight glass (steampunk) fills up to the target temperature
+    # max: the sight glass (steampunk) fills up to the target temperature
+    temperature: { entity: sensor.cu401b_g_dhw_storage_temperature, max: number.cu401b_g_dhw_temperature }
     main: sensor.cu401b_g_dhw_storage_temperature
     sub: { entity: sensor.cu401b_g_dhw_storage_temperature, trend: 60m }
   - id: buffer
@@ -148,8 +148,8 @@ components:
     at: [33.5, 9.6]
     size: [5.5, 16]
     title: BUFFER
-    temperature: sensor.cu401b_g_buffer_main_temperature
-    fill_to: sensor.wp_vorlauf_soll   # sight glass (steampunk) fills up to the flow target of the heating curve
+    # max: the sight glass (steampunk) fills up to the flow target of the heating curve
+    temperature: { entity: sensor.cu401b_g_buffer_main_temperature, max: sensor.wp_vorlauf_soll }
     main: sensor.cu401b_g_buffer_main_temperature
     sub: { entity: sensor.cu401b_g_buffer_main_temperature, trend: 15m }
 

@@ -35,7 +35,9 @@ pipes:                  # connections between component ports
    lines on top, return lines below.
 3. Place components on the grid, then add pipes, then values next to pipes.
 4. Check the result against the checklist at the end. The card validates the config and shows
-   an error naming the component or pipe; fix exactly that and try again.
+   an error naming the component or pipe; fix exactly that and try again. If you can run
+   commands in a copy of the repository, `tools/validate.py config.yaml --entities export.csv`
+   runs the same validation, the layout check and an entity check in one go (needs Chrome).
 
 ## Canvas and coordinates
 
@@ -52,9 +54,10 @@ pipes:                  # connections between component ports
 
 Every component has `id` (letters, digits, `_`, `-`), `type` and `at`. Optional on all: `size`,
 `running` (condition, lights the LED and animates the symbol), `warn` (condition, amber LED and
-frame), `tap` (entity id opened on click), `tap_action` (a Home Assistant action run on click,
-same format as in any dashboard card, `confirmation` included) and `active_tap_action` (used
-instead while `running` is true, for start/stop pairs). Boxes and symbols also take `title`; inline symbols
+frame), `tap_action` (a Home Assistant action run on a click anywhere on the component, same
+format as in any dashboard card, `confirmation` included; `{action: more-info, entity: x}` opens
+an entity) and `active_tap_action` (used instead while `running` is true, for start/stop pairs).
+Without `tap_action`, clicking a value opens its entity. Boxes and symbols also take `title`; inline symbols
 (`pump`, `valve`, `valve3`, `fan`, `junction`) have no title or values, so put a `value` or `text`
 component next to them when they need a label.
 
@@ -62,7 +65,7 @@ component next to them when they need a label.
 |---|---|---|---|
 | `box` | 9 x 7 | – | generic panel: zone, floor, room group, consumer. `values`, `main`, `sub` |
 | `heat_pump` | 12 x 15 | `source_in` = left:4, `source_out` = left:-2, `flow` = right:4, `return` = right:-2 | compressor wheel spins while `running`. `main` (big value, for heat output), `sub`, `values` |
-| `tank` | 6 x 13 | `in` = left:3, `out` = left:-2, `flow` = right:3, `return` = right:-2 | `temperature` colours the fill (or `temperature_top` / `temperature_bottom`), `level` fills by percent (a level spec may add `min` and `max`, numbers or value specs, to scale any value to 0 to 100 %), `main`, `sub` centred. Themes with a sight glass (steampunk) fill it like a thermometer from `fill_min` (default 20) to `fill_to` (number or value spec, typically the target temperature; default 60). Convention: producer on the left (`in` hot from the generator, `out` back to it), consumers on the right; a coil or a second producer can use any side with an offset, e.g. `left:-4` |
+| `tank` | 6 x 13 | `in` = left:3, `out` = left:-2, `flow` = right:3, `return` = right:-2 | `temperature` colours the fill (or `temperature_top` / `temperature_bottom`), `level` fills by percent, `main`, `sub` centred. `min` and `max` inside `level` or `temperature` (numbers or value specs) set the range of the fill, for example `temperature: {entity: sensor.dhw, max: number.dhw_target}`; themes with a sight glass (steampunk) fill it like a thermometer, default 20 to 60. Convention: producer on the left (`in` hot from the generator, `out` back to it), consumers on the right; a coil or a second producer can use any side with an offset, e.g. `left:-4` |
 | `well` | 7 x 22 | `supply` = right:8 (from the top), `return` = right:-5 (from the bottom) | the well already contains its pump, do not add another; `pump: submersible` (default, in the water, values right of the shaft) or `pump: surface` (suction pump on the riser above the shaft); `values` listed above the shaft, internal pipes and pump animate with `running`; `medium` for the riser, `return: false` for a supply-only well |
 | `pump` | inline, about 1.6 units across | left, right, top, bottom | impeller spins with `running` |
 | `valve` | inline | left, right, top, bottom | two-way, also as a mixing valve with a pipe on `bottom` |
@@ -81,7 +84,7 @@ component next to them when they need a label.
 | `chart` | 20 x 7 | – | `series` over `range: [hours before, hours after]` now: each `{entity, attribute?, x?, y?, scale?, style: bars or line, color?, dashed?, label?}`; with `attribute` the points come from a list attribute (prices, forecasts; `x`/`y` name the fields), without it from the entity's history. `unit`, `decimals` label the y axis. Hovering shows the values of all series at that time, a tap opens the first series' entity |
 | `value` | – | – | `label` plus `value` (value spec) in one line; `style`: label, value, big, mid, small, title; `stacked: true` puts the value under the label |
 | `text` | – | – | static `text`, `style`, `align`: start, middle, end |
-| `button` | 8 x 2.6 | – | `title` plus an optional `sub` line (value spec); needs `tap_action`. With `running` it lights up while active and `active_tap_action` undoes it. Quote YAML strings that end in `?` or contain `: ` |
+| `button` | 8 x 2.6 | – | `title` plus an optional `sub` line (value spec); needs `title` and `tap_action`. With `running` it lights up while active and `active_tap_action` undoes it. Quote YAML strings that end in `?` or contain `: ` |
 | `divider` | 10 x 0 | – | horizontal line of `size[0]` units |
 | `timeline` | 40 x 0.9 | – | operating-mode bar over the last `hours` (default 24); `label` draws a row name left of the bar, `axis: false` hides the time axis (stack rows, axis only on the last); a line marks midnight, `midnight: false` hides it |
 
@@ -190,7 +193,8 @@ Used by `running`, `warn`, `flow`, `reverse`, `when` and timeline states.
 - an entity id: true when the state is on, open, heating, charging, running or a number above 0
 - `{entity: id, above: 100}` / `below` / `state: [heating, dhw]` / `attribute: hvac_action`
 - `{match: "sensor.valve_*", above: 0}`: true if any matches; `agg: all` for all
-- `{component: og}`: the `running` condition of another component (for branch pipes)
+- `{component: og}`: the `running` condition of another component (for branch pipes); it must
+  not lead back to the component itself
 - `{all: [...]}`, `{any: [...]}`, `{not: ...}`, `true`, `false`
 
 ## Timeline
@@ -233,7 +237,8 @@ theme_vars:
 Names: bg, panel, frame, divider, text, title, label, value, muted, symbol, active, ok, warn, off,
 hot, warm, cold, brine, water, power, gas, air, font, pipe-width, pipe-opacity, flow-width,
 flow-speed, wire-width, fill-opacity. Full themes and extra symbols are JavaScript resources
-using `window.Pipeworks.registerTheme` and `registerComponent`, not YAML. A theme with
+using `window.Pipeworks.registerTheme` and `registerComponent`, not YAML; that JavaScript API is
+experimental and may change in any release, the YAML format is what stays stable. A theme with
 `extends: industrial` only lists what it changes.
 
 ## Layout recipe (heat pump with buffer and floors, 55 x 33)

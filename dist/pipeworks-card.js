@@ -3,7 +3,7 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.15.0";
+const VERSION = "0.16.0";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use
@@ -708,7 +708,7 @@ define("button", {
     const [w, h] = c.size;
     const two = c.sub !== undefined;
     return `<rect class="frame btn" width="${P(w)}" height="${P(h)}" rx="8"/>` +
-      `<text class="title" x="${P(w / 2)}" y="${P(two ? h / 2 - 0.15 : h / 2 + 0.3)}" text-anchor="middle">${esc(c.title ?? c.text ?? "")}</text>` +
+      `<text class="title" x="${P(w / 2)}" y="${P(two ? h / 2 - 0.15 : h / 2 + 0.3)}" text-anchor="middle">${esc(c.title)}</text>` +
       (two ? ctx.text(asSpec(c.sub), w / 2, h / 2 + 0.85, "small", "middle") : "");
   },
 });
@@ -755,7 +755,7 @@ function pipe(d, medium, attrs = "", extraCls = "") {
   return `<g class="pipe${cls}${extraCls}"${style} ${attrs}><path class="pipe-bg" d="${d}"/><path class="pipe-flow" d="${d}"/></g>`;
 }
 
-// Helpers handed to themes and registered components; not covered by semver until 1.0
+// Helpers handed to themes and registered components. Experimental: may change in any release
 const HELPERS = {
   P, esc, asSpec, boxBody, symbolLayout, pipe,
   // Draw a built-in component, for themes that decorate rather than replace a symbol
@@ -814,7 +814,8 @@ function validate(cfg) {
   };
   const spec = (where, s) => {
     if (s === undefined || typeof s === "string") return;
-    if (typeof s !== "object") fail(where, "expected an entity id or a mapping");
+    if (s === null) fail(where, "is empty; give an entity id or a mapping, or remove the key");
+    if (typeof s !== "object" || Array.isArray(s)) fail(where, "expected an entity id or a mapping");
     if (s.decimals !== undefined && !(Number.isInteger(s.decimals) && s.decimals >= 0 && s.decimals <= 6)) fail(where, "decimals must be 0 to 6");
     for (const k of ["scale", "above", "below", "threshold"]) if (s[k] !== undefined && !isNum(s[k])) fail(where, `${k} must be a number`);
     for (const k of ["trend", "change"]) {
@@ -831,11 +832,17 @@ function validate(cfg) {
     if (s.change && (s.match || s.entities)) fail(where, "change works on a single entity only");
     if (s.agg && !["avg", "min", "max", "sum", "count"].includes(s.agg)) fail(where, `unknown agg "${s.agg}"`);
     if (s.match && typeof s.match !== "string") fail(where, "match must be a glob string");
+    for (const k of ["min", "max"]) if (s[k] !== undefined && !isNum(s[k])) spec(`${where}.${k}`, s[k]);
+    if (isNum(s.min) && isNum(s.max) && s.min >= s.max) fail(where, "min must be below max");
     if (s.entities && !Array.isArray(s.entities)) fail(where, "entities must be a list");
   };
   const cond = (where, c) => {
-    if (c === undefined || c === null || typeof c === "boolean" || typeof c === "string") return;
+    if (c === undefined || typeof c === "boolean" || typeof c === "string") return;
+    if (c === null) fail(where, "is empty; give an entity id, true/false or a mapping");
     if (Array.isArray(c) || typeof c !== "object") fail(where, "condition must be an entity id, true/false or a mapping");
+    for (const k of ["all", "any"]) {
+      if (c[k] !== undefined && !Array.isArray(c[k])) fail(`${where}.${k}`, "must be a list of conditions");
+    }
     if (c.all) return c.all.forEach((x, i) => cond(`${where}.all[${i}]`, x));
     if (c.any) return c.any.forEach((x, i) => cond(`${where}.any[${i}]`, x));
     if (c.not !== undefined) return cond(`${where}.not`, c.not);
@@ -844,7 +851,9 @@ function validate(cfg) {
       return;
     }
     if (!c.entity && !c.match && !c.entities) fail(where, "condition needs entity, match, component, all, any or not");
-    spec(where, c);
+    // In a condition agg says whether any (default) or all matched entities must pass
+    if (c.agg !== undefined && !["any", "all"].includes(c.agg)) fail(where, "agg in a condition is any or all");
+    spec(where, { ...c, agg: undefined });
   };
   for (const c of cfg.components) {
     const where = `component ${c?.id ?? "?"}`;
@@ -859,10 +868,16 @@ function validate(cfg) {
     if (!COMPONENTS[c.type]) fail(where, `unknown type "${c.type}". Known: ${Object.keys(COMPONENTS).join(", ")}`);
     if (!isPoint(c.at)) fail(where, "at: [x, y] in grid units is required");
     if (c.size !== undefined && !(isPoint(c.size) && c.size.every((v) => v >= 0))) fail(where, "size must be [width, height]");
+    const flat = ["value", "text", "divider"].includes(c.type) || COMPONENTS[c.type].inline !== undefined;
+    if (c.size !== undefined && !flat && !c.size.every((v) => v > 0)) fail(where, "size must be greater than 0 in both directions");
+    if (c.tap !== undefined) fail(where, "tap was replaced by tap_action, e.g. tap_action: {action: more-info, entity: sensor.x}");
+    if (c.fill_to !== undefined || c.fill_min !== undefined) fail(where, "fill_to and fill_min were replaced by min and max inside temperature, e.g. temperature: {entity: sensor.x, max: 50}");
+    if (c.type === "button" && (c.title === undefined || c.tap_action === undefined)) fail(where, "a button needs title and tap_action");
+    for (const k of ["ticks", "count"]) if (c[k] !== undefined && !(Number.isInteger(c[k]) && c[k] > 0)) fail(where, `${k} must be a whole number above 0`);
+    if (c.hours !== undefined && !(isNum(c.hours) && c.hours > 0)) fail(where, "hours must be a number above 0");
     if (c.style !== undefined && !STYLES.includes(c.style)) fail(where, `style must be one of ${STYLES.join(", ")}`);
     if (c.align !== undefined && !["start", "middle", "end"].includes(c.align)) fail(where, "align must be start, middle or end");
     for (const k of ["main", "sub", "level", "temperature", "temperature_top", "temperature_bottom"]) spec(`${where}.${k}`, c[k]);
-    for (const k of ["fill_to", "fill_min"]) if (c[k] !== undefined && !isNum(c[k])) spec(`${where}.${k}`, c[k]);
     if (c.type === "value") spec(`${where}.value`, c.value ?? c);
     (c.values || []).forEach((v, i) => spec(`${where}.values[${i}]`, v));
     for (const [k, v] of Object.entries(c.ports || {})) {
@@ -883,7 +898,9 @@ function validate(cfg) {
         fail(`${where}.${k}`, "must be a Home Assistant action, e.g. {action: perform-action, perform_action: button.press, target: {entity_id: ...}}");
       }
     }
-    if (c.active_tap_action !== undefined && c.running === undefined) fail(where, "active_tap_action needs running (the condition that picks it)");
+    if (c.active_tap_action !== undefined && (c.running === undefined || c.tap_action === undefined)) {
+      fail(where, "active_tap_action needs tap_action and running (the condition that picks between them)");
+    }
     if (c.type === "ranking" && !c.entities && !c.match) fail(where, "entities or match is required");
     if (c.format !== undefined && !["time", "date", "datetime"].includes(c.format)) fail(where, "format must be time, date or datetime");
     if (c.type === "timeline") {
@@ -907,12 +924,28 @@ function validate(cfg) {
     (c.values || []).forEach((v, i) => v?.when !== undefined && cond(`component ${c.id}.values[${i}].when`, v.when));
     (c.states || []).forEach((st, i) => cond(`component ${c.id}.states[${i}].when`, st.when));
   }
+  // {component: x} follows x's running condition; a loop would never end
+  const refs = (c, out = []) => {
+    if (c && typeof c === "object" && !Array.isArray(c)) {
+      if (c.component) out.push(c.component);
+      for (const k of ["all", "any"]) (Array.isArray(c[k]) ? c[k] : []).forEach((x) => refs(x, out));
+      if (c.not !== undefined) refs(c.not, out);
+    }
+    return out;
+  };
+  const running = Object.fromEntries(cfg.components.map((c) => [c.id, refs(c.running)]));
+  const visit = (id, path) => {
+    if (path.includes(id)) fail(`component ${id}.running`, `refers to itself through ${[...path, id].join(" > ")}`);
+    for (const next of running[id] || []) visit(next, [...path, id]);
+  };
+  Object.keys(running).forEach((id) => visit(id, []));
   (cfg.pipes || []).forEach((p, i) => {
     const where = `pipe ${i + 1} (${typeof p.from === "string" ? p.from : "point"} to ${typeof p.to === "string" ? p.to : "point"})`;
     for (const k of ["from", "to"]) {
       if (!(typeof p[k] === "string" || isPoint(p[k]))) fail(where, `${k} must be "component.port" or [x, y]`);
     }
     if (p.via !== undefined && !(Array.isArray(p.via) && p.via.every(isPoint))) fail(where, "via must be a list of [x, y]");
+    if (p.via !== undefined && (p.route !== undefined || p.bend !== undefined)) fail(where, "via already fixes the route; drop route and bend");
     if (p.bend !== undefined && !isNum(p.bend)) fail(where, "bend must be a number");
     if (p.route !== undefined && !["h", "v"].includes(p.route)) fail(where, "route must be h or v");
     if (p.medium !== undefined && !MEDIA.includes(p.medium) && !COLOR_RE.test(p.medium)) fail(where, `medium must be one of ${MEDIA.join(", ")} or a colour`);
@@ -982,6 +1015,10 @@ class PipeworksCard extends HTMLElement {
       if (!def) throw new Error(`Component "${raw.id}": unknown type "${raw.type}". Known: ${Object.keys(COMPONENTS).join(", ")}`);
       if (!Array.isArray(raw.at) || raw.at.length !== 2) throw new Error(`Component "${raw.id}": at: [x, y] is required`);
       comps[raw.id] = { ...raw, size: raw.size || def.size, def };
+      // temperature_top/_bottom alone are enough to colour a tank
+      if (raw.temperature === undefined && (raw.temperature_top ?? raw.temperature_bottom) !== undefined) {
+        comps[raw.id].temperature = raw.temperature_top ?? raw.temperature_bottom;
+      }
     }
     this._comps = comps;
 
@@ -1001,8 +1038,8 @@ class PipeworksCard extends HTMLElement {
       const state = [ctx.bindRaw("cls", { cond: c.running, cls: "on" }, c.running), ctx.bindRaw("cls", { cond: c.warn, cls: "warn" }, c.warn)]
         .filter(Boolean)
         .join(" ");
-      const tap = c.tap_action ? ` data-act="${esc(c.id)}"` : c.tap ? ` data-entity="${esc(c.tap)}"` : "";
-      body += `<g class="${cls}${c.tap || c.tap_action ? " click" : ""}" data-id="${esc(c.id)}" transform="translate(${P(c.at[0])} ${P(c.at[1])})"${state ? ` data-b="${state}"` : ""}${tap}>${draw(c, ctx)}</g>`;
+      const tap = c.tap_action ? ` data-act="${esc(c.id)}"` : "";
+      body += `<g class="${cls}${c.tap_action ? " click" : ""}" data-id="${esc(c.id)}" transform="translate(${P(c.at[0])} ${P(c.at[1])})"${state ? ` data-b="${state}"` : ""}${tap}>${draw(c, ctx)}</g>`;
     }
     body += "</g>";
 
@@ -1020,10 +1057,10 @@ class PipeworksCard extends HTMLElement {
     if (!this._clickBound) {
       this._clickBound = true;
       root.addEventListener("click", (ev) => {
-        const hit = ev.target.closest("[data-entity],[data-act]");
-        const act = hit?.getAttribute("data-act");
+        // A component's own tap_action wins over the values and charts inside it
+        const act = ev.target.closest("[data-act]")?.getAttribute("data-act");
         if (act) return this._action(this._comps[act]);
-        const entityId = hit?.getAttribute("data-entity");
+        const entityId = ev.target.closest("[data-entity]")?.getAttribute("data-entity");
         if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
       });
     }
@@ -1200,6 +1237,13 @@ class PipeworksCard extends HTMLElement {
     const pts = [[a.x, a.y]];
     if (p.via) {
       for (const v of p.via) pts.push(v);
+      // Ports are known only now, so the first and last segment are checked here
+      const all = [...pts, [b.x, b.y]];
+      for (let i = 1; i < all.length; i++) {
+        if (all[i][0] !== all[i - 1][0] && all[i][1] !== all[i - 1][1]) {
+          throw new Error(`Pipe ${JSON.stringify(p.from)} to ${JSON.stringify(p.to)}: segment [${all[i - 1]}] to [${all[i]}] is diagonal; via points must make horizontal and vertical segments`);
+        }
+      }
     } else if (a.x !== b.x && a.y !== b.y) {
       const horiz = (d) => d === "left" || d === "right";
       const startH = p.route ? p.route === "h" : a.dir ? horiz(a.dir) : b.dir ? !horiz(b.dir) : Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
@@ -1424,7 +1468,7 @@ class PipeworksCard extends HTMLElement {
   // Home Assistant runs the action itself, including its confirmation dialog
   _action(c) {
     const tap_action = c.active_tap_action && this._cond(c.running) ? c.active_tap_action : c.tap_action;
-    const entity = tap_action.target?.entity_id ?? tap_action.entity ?? c.tap;
+    const entity = tap_action.entity ?? tap_action.target?.entity_id;
     this.dispatchEvent(new CustomEvent("hass-action", {
       detail: { action: "tap", config: { entity, tap_action } },
       bubbles: true, composed: true,
@@ -1829,7 +1873,7 @@ if (!customElements.get("pipeworks-card")) {
       if (COMPONENTS[type]) throw new Error(`pipeworks-card: component type "${type}" already exists`);
       define(type, { ports: {}, ...def });
     },
-    // Layout helpers for symbol authors; not covered by semver until 1.0
+    // Layout helpers for symbol authors. Experimental: may change in any release
     helpers: HELPERS,
   };
   console.info(`%c pipeworks-card ${VERSION} `, "background:#0b1622;color:#7fa7cf");
