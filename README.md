@@ -29,7 +29,9 @@ their own vehicles to the wallbox:
 
 One config, only the `theme` line differs. Each theme has a light and a dark mode that follows
 Home Assistant or is set with `mode`. Shown with live data from a ground-water heat pump
-([config](examples/heat-pump-well.yaml)).
+([config](examples/heat-pump-well.yaml)). To try them all on your own diagram, add
+`theme_switcher: true`: two small buttons in the top left corner then cycle through the themes
+and switch between light and dark, without changing the saved config.
 
 ### Industrial
 
