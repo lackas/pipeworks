@@ -82,13 +82,17 @@ def main():
         st = {s["entity_id"]: s for s in states}
     extra = "".join(f'<script type="module" src="{Path(f).resolve().as_uri()}"></script>' for f in a.theme_file)
     w = a.width
-    html = f"""<!doctype html><html><body style="background:{"#111" if a.dark == "true" else "#fafafa"};margin:0;width:{w}px">
+    # The themes' web fonts must be loaded before the card draws, or the screenshot uses wider fallbacks
+    fonts = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700'
+             '&family=Cinzel:wght@700&family=Special+Elite&display=block">')
+    html = f"""<!doctype html><html><head>{fonts}</head><body style="background:{"#111" if a.dark == "true" else "#fafafa"};margin:0;width:{w}px">
 <script>class HaCard extends HTMLElement{{}};customElements.define('ha-card',HaCard);</script>
 <script type="module" src="{(ROOT / 'dist' / 'pipeworks-card.js').as_uri()}"></script>{extra}
 <pipeworks-card id=c></pipeworks-card>
 <pre id=err style="color:red"></pre>
 <script type="module">
 try {{
+await Promise.all(['400 20px Antonio', '700 20px Antonio', '700 20px Cinzel', '20px "Special Elite"'].map((f) => document.fonts.load(f)));
 const c=document.getElementById('c');
 c.setConfig({json.dumps(cfg)});
 const H={json.dumps(hist)};
