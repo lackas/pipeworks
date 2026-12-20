@@ -3,7 +3,7 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.16.0";
+const VERSION = "0.16.1";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use
@@ -1125,7 +1125,8 @@ class PipeworksCard extends HTMLElement {
     for (const g of this._svg.querySelectorAll("[data-content] > g.comp")) {
       const c = this._comps[g.getAttribute("data-id")];
       if (!c) continue;
-      const sized = c.size[0] > 0 && c.def.inline === undefined && !["timeline", "divider"].includes(c.type);
+      // A well draws its values and title beside and under the shaft, outside its own box
+      const sized = c.size[0] > 0 && c.def.inline === undefined && !["timeline", "divider", "well"].includes(c.type);
       for (const t of g.querySelectorAll("text")) {
         if (!t.textContent.trim()) continue;
         let bb;
