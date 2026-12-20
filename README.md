@@ -39,11 +39,11 @@ Home Assistant or is set with `mode`. Shown with live data from a ground-water h
 
 Neon and steampunk, the steampunk one with a row of gauges ([config](examples/steampunk-heat-pump.yaml)):
 
-<p><img src="docs/gallery/own-neon-light.png" width="24%" alt="Neon, light"> <img src="docs/gallery/own-neon.png" width="24%" alt="Neon, dark"> <img src="docs/gallery/own-steampunk-light.png" width="24%" alt="Steampunk, light"> <img src="docs/gallery/own-steampunk.png" width="24%" alt="Steampunk, dark"></p>
+<p><img src="docs/gallery/own-neon-light.png" width="25.2%" alt="Neon, light"> <img src="docs/gallery/own-neon.png" width="25.2%" alt="Neon, dark"> <img src="docs/gallery/own-steampunk-light.png" width="23.3%" alt="Steampunk, light"> <img src="docs/gallery/own-steampunk.png" width="23.3%" alt="Steampunk, dark"></p>
 
 Starship and blueprint:
 
-<p><img src="docs/gallery/own-starship-light.png" width="24%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="24%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="24%" alt="Blueprint, dark"></p>
+<p><img src="docs/gallery/own-starship-light.png" width="24.9%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24.9%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="23.6%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="23.6%" alt="Blueprint, dark"></p>
 
 ## Other plants
 
