@@ -1,16 +1,19 @@
 # Pipeworks
 
-Plant diagrams for Home Assistant: heat pumps, tanks, wells, pumps, valves, PV, batteries, the
-grid and wallboxes, connected by animated pipes and wires and bound to your entities.
+Diagrams of your own heating, energy and water plant for Home Assistant, drawn to match exactly
+what is installed in your house.
 
-You do not write the YAML yourself. Give an AI agent [docs/AI-GUIDE.md](docs/AI-GUIDE.md), a few
-sentences about your installation and your entity list, and let it write the card. An agent that
-can reach your Home Assistant (through the MCP server integration, or the REST API with a
-long-lived access token) reads the entities itself. The card checks the config and names the
-faulty component or pipe, so the agent can fix its own mistakes.
+Pipeworks is a kit, not a finished card. It brings the parts (heat pumps, tanks, wells, pumps,
+valves, PV, batteries, the grid, wallboxes, animated pipes and wires) and an AI agent assembles
+them into a diagram of your plant, with your devices, your rooms and your entities. A second heat
+source, a pool or a fireplace needs no new version of the card; the agent adds it.
 
-There is no fixed layout. Every diagram is drawn for one plant, so yours will show your
-devices, rooms and values. The pictures below are from one house and from an agent test.
+Give the agent [docs/AI-GUIDE.md](docs/AI-GUIDE.md), a few sentences about your installation and
+your entity list. An agent that can reach your Home Assistant (through the MCP server
+integration, or the REST API with a long-lived access token) reads the entities itself. The card
+checks the config and names the faulty component or pipe, so the agent fixes its own mistakes.
+
+The pictures below show one house and one agent test, as examples of what the kit can draw.
 
 Pipes flow, pumps and wheels turn and well water moves while the plant runs:
 
