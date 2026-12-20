@@ -37,7 +37,9 @@
     return panel(c) +
       `<circle cx="${cx}" cy="${cy}" r="32" class="ss-ring-bg"/>` +
       `<circle cx="${cx}" cy="${cy}" r="27" class="ss-ring spin"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="14" class="ss-core"/>` +
+      // Warp core: energy waves run outwards from a pulsing core while running
+      `<circle cx="${cx}" cy="${cy}" r="21" class="ss-wave"/><circle cx="${cx}" cy="${cy}" r="21" class="ss-wave ss-wave2"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="12" class="ss-core ss-warp-core"/>` +
       boxBody({ ...c, title: undefined, running: undefined, warn: undefined }, ctx, { mainX: 5.2, mainTop: 3.1, rowsTop: 7.6 });
   };
 
@@ -57,10 +59,15 @@
     if (c.title) s += `<text class="ss-head" x="${w / 2}" y="16" text-anchor="middle">${esc(c.title)}</text>`;
     const top = 26, bottom = h - 4, n = Math.max(4, Math.round((bottom - top) / 14));
     const sh = (bottom - top) / n;
-    const fill = c.temperature !== undefined ? `url(#${gid})` : "var(--pw-off)";
-    for (let i = 0; i < n; i++) {
-      s += `<rect x="4" y="${(top + i * sh + 1.5).toFixed(1)}" width="${w - 8}" height="${(sh - 3).toFixed(1)}" rx="3" style="fill: ${fill}; opacity: .8"/>`;
-    }
+    const seg = (fill, op) => Array.from({ length: n }, (_, i) =>
+      `<rect x="4" y="${(top + i * sh + 1.5).toFixed(1)}" width="${w - 8}" height="${(sh - 3).toFixed(1)}" rx="3" style="fill: ${fill}; opacity: ${op}"/>`).join("");
+    if (c.temperature !== undefined) {
+      // Dark segments, lit in the temperature colour up to the level between min and max
+      const cid = `ss-c-${ctx.uid}-${c.id}`;
+      s += seg("var(--pw-off)", ".8");
+      s += `<clipPath id="${cid}"><rect x="0" y="${top}" width="${w}" height="0" ${ctx.bind("level", { min: 20, max: 60, ...asSpec(c.temperature) }, { y: top, h: bottom - top })}/></clipPath>`;
+      s += `<g clip-path="url(#${cid})">${seg(`url(#${gid})`, ".9")}</g>`;
+    } else s += seg("var(--pw-off)", ".8");
     if (c.level !== undefined) {
       s += `<rect x="4" y="${top}" width="6" height="0" style="fill: var(--pw-water)" ${ctx.bind("level", asSpec(c.level), { y: top, h: bottom - top })}/>`;
     }
@@ -139,13 +146,7 @@
   };
 
   // Flat conduit; flow is a chain of moving blocks
-  function pipe({ d, medium, attrs }) {
-    const custom = /^(#|rgb|hsl)/.test(medium);
-    const cls = custom ? "" : ` m-${medium}`;
-    const style = custom ? ` style="--m:${medium}"` : "";
-    const wire = medium === "power" ? " ss-wire power" : "";
-    return `<g class="pipe ss-pipe${wire}${cls}"${style} ${attrs}><path class="pipe-bg" d="${d}"/><path class="pipe-flow" d="${d}"/></g>`;
-  }
+  const pipe = ({ d, medium, attrs }) => PW.helpers.pipe(d, medium, attrs, ` ss-pipe${medium === "power" ? " ss-wire" : ""}`);
 
   // Elbowed frame: top and bottom elbows joined by a side column of numbered blocks
   function chrome(OW, OH, _h, { title, margin }) {
@@ -160,7 +161,7 @@
     const bh = (y3 - y2 - 6 * blocks.length) / blocks.length;
     blocks.forEach((cls, i) => {
       const y = y2 + 6 + i * (bh + 6);
-      s += `<rect class="${cls}" x="0" y="${y.toFixed(1)}" width="${L}" height="${(bh - 0).toFixed(1)}"/>`;
+      s += `<rect class="${cls}" x="0" y="${y.toFixed(1)}" width="${L}" height="${bh.toFixed(1)}"/>`;
       s += `<text class="ss-code" x="${L - 6}" y="${(y + bh - 6).toFixed(1)}" text-anchor="end">${code(title, i)}</text>`;
     });
     s += `<text class="ss-code" x="${L - 6}" y="${y2 - 8}" text-anchor="end">${code(title, 9)}</text>`;
@@ -179,8 +180,6 @@
     return s;
   }
 
-  const palette = (o) => o;
-
   PW.registerTheme("starship", {
     extends: "industrial",
     label: "Starship",
@@ -192,7 +191,7 @@
       "pipe-width": "9px", "flow-width": "9px", "flow-dash": "16 12", "flow-offset": "-56", "flow-speed": "1.4s",
       "wire-width": "5px", "pipe-opacity": ".3",
     },
-    dark: palette({
+    dark: {
       bg: "#000000", panel: "#0a0a12", frame: "#9999ff", divider: "#333355", "card-border": "none",
       text: "#ffcc99", title: "#ff9900", label: "#9999ff", value: "#ffcc99", muted: "#cc99cc", hover: "#ffffff",
       symbol: "#99ccff", active: "#ff9900", ok: "#ffcc66", warn: "#ff5555", off: "#2a2a3a",
@@ -200,15 +199,15 @@
       hot: "#ff6a3d", warm: "#ff9900", cold: "#6688ff", brine: "#55ccaa", water: "#99ccff",
       power: "#ffcc66", gas: "#cc99cc", air: "#aaaacc", "fill-opacity": ".6",
       "ss-c1": "#ff9900", "ss-c2": "#ffcc99", "ss-c3": "#cc99cc", "ss-c4": "#9999ff", "ss-c5": "#cc6666", "ss-idle": "#cc99cc",
-    }),
-    light: palette({
+    },
+    light: {
       bg: "#f4f0e8", panel: "#ffffff", frame: "#6a6ad0", divider: "#c9c3d9", "card-border": "none",
       text: "#3a2410", title: "#d97700", label: "#5050b0", value: "#2a1a08", muted: "#8a5a8a", hover: "#000000",
       symbol: "#4f7fc0", active: "#e88a00", ok: "#e0a000", warn: "#d03030", off: "#d8d4e4",
       hot: "#e0502a", warm: "#e88a00", cold: "#4a6ae0", brine: "#2aa088", water: "#4a90d0",
       power: "#d8a000", gas: "#a070a0", air: "#8888a8", "fill-opacity": ".5",
       "ss-c1": "#f39a1f", "ss-c2": "#f0b27a", "ss-c3": "#c08cc0", "ss-c4": "#8a8ae8", "ss-c5": "#d06a6a", "ss-idle": "#c08cc0",
-    }),
+    },
     css: `
 text { text-transform: uppercase; letter-spacing: .5px; }
 .title { fill: var(--pw-title); font-size: 15px; font-weight: 700; letter-spacing: 2px; }
@@ -235,6 +234,12 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .ss-ring { fill: none; stroke: var(--pw-ss-c4); stroke-width: 6; stroke-dasharray: 14 7; }
 .on .ss-ring { stroke: var(--pw-active); }
 .ss-core { fill: var(--pw-off); } .on .ss-core { fill: var(--pw-ss-c2); }
+.ss-wave { fill: none; stroke: var(--pw-ss-c2); stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.on .ss-wave { animation: ss-wave 1.6s ease-out infinite; } .on .ss-wave2 { animation-delay: .8s; }
+@keyframes ss-wave { from { opacity: 1; transform: scale(.55); } to { opacity: 0; transform: scale(1.05); } }
+.on .ss-warp-core { animation: ss-core .8s ease-in-out infinite alternate; }
+@keyframes ss-core { from { fill: var(--pw-ss-c4); } to { fill: #fff4d6; } }
+@media (prefers-reduced-motion: reduce) { .ss-wave, .ss-warp-core { animation: none !important; } }
 .ss-blade { fill: var(--pw-ss-c4); } .on .ss-blade { fill: var(--pw-active); }
 .ss-valve { fill: var(--pw-ss-c3); }
 .ss-hull { fill: var(--pw-ss-c4); } .ss-pod { fill: var(--pw-ss-c3); }

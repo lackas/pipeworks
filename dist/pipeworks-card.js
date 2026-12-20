@@ -67,6 +67,8 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 .ev { opacity: .2; } .ev.ev-on { opacity: 1; }
 .bolt { opacity: 0; } .chg .bolt { opacity: 1; }
 .level { fill: var(--pw-ok); opacity: .55; }
+/* The transparency belongs to the fill only, the level line stays solid */
+.pw-rise { opacity: 1; fill-opacity: var(--pw-fill-opacity); stroke: var(--pw-value); stroke-width: 2; }
 .click { cursor: pointer; }
 .click:hover { fill: var(--pw-hover); }
 .t-button.click:hover > .btn { stroke: var(--pw-hover); }
@@ -145,6 +147,8 @@ const THEMES = {
 :host(:not([mode="light"])) .title { filter: drop-shadow(0 0 4px var(--pw-title)); }
 :host(:not([mode="light"])) .big, :host(:not([mode="light"])) .mid { filter: drop-shadow(0 0 6px var(--pw-frame)); }
 .t-heat_pump.on > .frame { animation: neon-pulse 2.4s ease-in-out infinite alternate; }
+.t-well .fill { opacity: .8; fill-opacity: .45; stroke: var(--pw-brine); stroke-width: 3.5; filter: drop-shadow(0 0 calc(8px * var(--pw-glow)) var(--pw-brine)) drop-shadow(0 0 calc(18px * var(--pw-glow)) var(--pw-brine)); }
+.pw-rise { stroke: var(--pw-title); stroke-width: 3; filter: drop-shadow(0 0 calc(5px * var(--pw-glow)) var(--pw-title)); }
 .t-tank.on > .frame, .t-box.on > .frame { animation: neon-pulse-half 2.9s ease-in-out infinite alternate; }
 /* Own rhythm per component, so the pulses drift apart instead of beating together */
 .comp:nth-child(2n).on > .frame { animation-duration: 3.4s; animation-delay: -.7s; }
@@ -321,17 +325,15 @@ define("tank", {
     }
     const rx = Math.min(P(w) / 2, P(0.9));
     s += `<rect class="frame" width="${P(w)}" height="${P(h)}" rx="${rx}"/>`;
-    // _fill_level (themes, experimental): the fill rises with the temperature between min and max
-    // (default 20 to 60, or temperature.min/max) instead of filling the whole tank
-    const rise = c._fill_level ? ` ${ctx.bind("level", { min: 20, max: 60, ...asSpec(c.temperature) }, { y: 6, h: P(h) - 12 })}` : "";
-    // The dash pattern strokes only the top edge, so a theme can draw the level line with a stroke colour
-    const edge = rise ? ` stroke-dasharray="${P(w) - 12} 99999"` : "";
-    const fillRect = `<rect class="fill${rise ? " pw-rise" : ""}" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rise ? 0 : rx - 4}" fill="url(#${gid})"${rise}${edge}/>`;
-    // A rising fill is clipped to the rounded inside of the tank, so it fills the real shape
-    if (temp && rise) {
+    // The fill rises with the temperature between min and max (default 20 to 60, or temperature.min/max)
+    if (temp) {
+      // The dash pattern strokes only the top edge, so a theme can draw the level line with a stroke colour;
+      // the clip keeps the fill inside the rounded tank
       const cid = `tc-${ctx.uid}-${c.id}`;
-      s += `<clipPath id="${cid}"><rect x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rx - 4}"/></clipPath><g class="pw-rise-clip" clip-path="url(#${cid})">${fillRect}</g>`;
-    } else if (temp) s += fillRect;
+      s += `<clipPath id="${cid}"><rect x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rx - 4}"/></clipPath>` +
+        `<g class="pw-rise-clip" clip-path="url(#${cid})"><rect class="fill pw-rise" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" ` +
+        `fill="url(#${gid})" stroke-dasharray="${P(w) - 12} 99999" ${ctx.bind("level", { min: 20, max: 60, ...asSpec(c.temperature) }, { y: 6, h: P(h) - 12 })}/></g>`;
+    }
     if (c.level !== undefined) {
       s += `<rect class="level" x="6" y="6" width="${P(w) - 12}" height="0" ${ctx.bind("level", asSpec(c.level), { y: 6, h: P(h) - 12 })}/>`;
     }
@@ -369,7 +371,7 @@ define("well", {
     const pumpY = sub ? h - 1.6 : 11.5;
     const n = (c.values || []).length;
     // The title belongs to the shaft: under it when the pump is down there, else on top
-    const [tx, ty] = wellTitleAt(c, sub, n);
+    const [tx, ty] = sub ? [1, h + 1.2] : [0, 1.3];
     let s = `<text class="title" x="${P(tx)}" y="${P(ty)}">${esc(c.title ?? "")}</text>`;
     // Values sit right of the shaft next to a submersible pump, beside a surface pump when it
     // hangs above the shaft, otherwise under the title
@@ -399,11 +401,6 @@ define("well", {
     return s;
   },
 });
-
-function wellTitleAt(c, sub, n) {
-  const h = c.size[1];
-  return sub ? [1, h + 1.2] : [0, 1.3];
-}
 
 function pumpSymbol(x, y, attrs = "") {
   const cx = P(x), cy = P(y), r = 16;
@@ -800,9 +797,7 @@ const HELPERS = {
   P, esc, asSpec, boxBody, symbolLayout, pipe,
   // Draw a built-in component, for themes that decorate rather than replace a symbol
   base: (type, c, ctx) => COMPONENTS[type].draw(c, ctx),
-  valvePort: (c, ctx, side, svg) => valvePort(c, ctx, side, svg),
-  gaugeGeometry: (c) => gaugeGeometry(c),
-  gaugeSpec: (c) => gaugeSpec(c),
+  valvePort, gaugeGeometry, gaugeSpec,
 };
 
 // Shadow DOM cannot load web fonts itself; a stylesheet link in the document makes them usable
@@ -1054,11 +1049,7 @@ class PipeworksCard extends HTMLElement {
     const ctx = this._ctx();
     const comps = {};
     for (const raw of cfg.components) {
-      if (!raw.id) throw new Error(`Component without id: ${JSON.stringify(raw)}`);
-      if (comps[raw.id]) throw new Error(`Duplicate component id "${raw.id}"`);
       const def = COMPONENTS[raw.type];
-      if (!def) throw new Error(`Component "${raw.id}": unknown type "${raw.type}". Known: ${Object.keys(COMPONENTS).join(", ")}`);
-      if (!Array.isArray(raw.at) || raw.at.length !== 2) throw new Error(`Component "${raw.id}": at: [x, y] is required`);
       comps[raw.id] = { ...raw, size: raw.size || def.size, def };
       // temperature_top/_bottom alone are enough to colour a tank
       if (raw.temperature === undefined && (raw.temperature_top ?? raw.temperature_bottom) !== undefined) {
@@ -1250,7 +1241,7 @@ class PipeworksCard extends HTMLElement {
   }
 
   // Resolve a pipe end: "comp.port", "comp.side", "comp.side:offset" or [x, y]
-  _end(ref, which, pipeCfg) {
+  _end(ref, which) {
     if (Array.isArray(ref)) return { x: ref[0], y: ref[1], dir: null };
     const m = /^([^.]+)\.(.+)$/.exec(String(ref));
     if (!m) throw new Error(`Pipe ${which} "${ref}": use component.port or [x, y]`);
@@ -1284,8 +1275,8 @@ class PipeworksCard extends HTMLElement {
   }
 
   _pipe(p, ctx) {
-    const a = this._end(p.from, "from", p);
-    const b = this._end(p.to, "to", p);
+    const a = this._end(p.from, "from");
+    const b = this._end(p.to, "to");
     const pts = [[a.x, a.y]];
     if (p.via) {
       for (const v of p.via) pts.push(v);
@@ -1388,7 +1379,6 @@ class PipeworksCard extends HTMLElement {
           watch.add(se.entity);
           if (!se.attribute) hist.add(se.entity);
         }
-        if (b.kind === "rank-name") ids(b.spec).forEach((id) => watch.add(id));
         for (const m of [b.spec.min, b.spec.max]) if (m !== undefined && typeof m !== "number") watch.add(asSpec(m).entity);
       }
     }
@@ -1516,7 +1506,6 @@ class PipeworksCard extends HTMLElement {
     return this._hass.states[id];
   }
 
-  // Condition: entity id (truthy state), {entity|match, attribute, state, above, below}, {all}, {any}, {not}, true/false
   // Home Assistant runs the action itself, including its confirmation dialog
   _action(c) {
     const tap_action = c.active_tap_action && this._cond(c.running) ? c.active_tap_action : c.tap_action;
@@ -1527,6 +1516,7 @@ class PipeworksCard extends HTMLElement {
     }));
   }
 
+  // Condition: entity id (truthy state), {entity|match, attribute, state, above, below}, {all}, {any}, {not}, true/false
   _cond(c, get = (id) => this._state(id)) {
     if (c === undefined || c === null) return false;
     if (typeof c === "boolean") return c;
@@ -1657,8 +1647,8 @@ class PipeworksCard extends HTMLElement {
     const nr = new Date(a.next_rising).getTime(), ns = new Date(a.next_setting).getTime();
     const isDay = ns < nr;
     const rise = isDay ? nr - day : nr;
-    const set = isDay ? ns : ns;
-    const lastSet = isDay ? ns - day : ns - day;
+    const set = ns;
+    const lastSet = ns - day;
     const f = isDay ? (now - rise) / (set - rise) : (now - lastSet) / (nr - lastSet);
     return { day: isDay, f, rise: new Date(isDay ? rise : nr), set: new Date(set), elevation: a.elevation };
   }
@@ -1707,7 +1697,7 @@ class PipeworksCard extends HTMLElement {
     out += `<text class="small" x="${P(left) - 4}" y="${Y(vmin)}" text-anchor="end">${esc(this._fmt(vmin, c.decimals))}</text>`;
     if (unit) out += `<text class="small" x="${P(left) - 4}" y="${(Y(vmax) + Y(vmin)) / 2 + 4}" text-anchor="end">${esc(unit)}</text>`;
     out += `<path d="M${P(left)} ${Y(Math.max(vmin, 0))} H${P(right)}" class="divider"/>`;
-    // Hour ticks every 6 h, midnight labelled with the date
+    // Hour ticks every 6 h
     const first = new Date(t0);
     first.setMinutes(0, 0, 0);
     for (let t = first.getTime() + 3600e3; t < t1; t += 3600e3) {

@@ -15,14 +15,14 @@
   const rivet = (x, y, r = 3.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#sp-rivet)" stroke="#3a2410" stroke-width=".6"/>`;
 
   // Brass plate with inner line and corner rivets; the title sits on an engraved plaque
-  function plate(c, { plaque = true } = {}) {
+  function plate(c) {
     const w = P(c.size[0]), h = P(c.size[1]);
     let s = `<rect class="sp-plate" width="${w}" height="${h}" rx="6" style="fill: var(--pw-panel)" stroke="url(#sp-brass)" stroke-width="4"/>`;
     s += `<rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="3" fill="none" style="stroke: var(--pw-frame)" stroke-opacity=".45"/>`;
     s += rivet(11, 11) + rivet(w - 11, 11) + rivet(11, h - 11) + rivet(w - 11, h - 11);
     const lampOn = c.running !== undefined || c.warn !== undefined;
     // Plaque centred on the plate, leaving room for the status lamp on the right
-    if (plaque && c.title) s += engraved(c.title, c.size[0] / 2, 0.4, c.size[0] - (lampOn ? 3.6 : 1.8), "middle");
+    if (c.title) s += engraved(c.title, c.size[0] / 2, 0.4, c.size[0] - (lampOn ? 3.6 : 1.8), "middle");
     if (lampOn) s += lamp(w - 16, 15);
     return s;
   }
@@ -228,12 +228,11 @@
       const a = -120 + (240 * i) / (n * 2);
       s += `<path d="M${pt(a, r - 9)} L${pt(a, i % 2 ? r - 13 : r - 17)}" stroke="${INK}" stroke-width="${i % 2 ? 1 : 2}"/>`;
     }
-    const fmt = (v) => String(v);
     // Scale numbers only where the dial is big enough to keep them clear of the hub
     if (r >= 50) {
       const [x0, y0] = pt(-120, r - 26).split(" "), [x1, y1] = pt(120, r - 26).split(" ");
-      s += `<text class="sp-dial" x="${x0}" y="${y0}" text-anchor="middle">${esc(fmt(g.min))}</text>`;
-      s += `<text class="sp-dial" x="${x1}" y="${y1}" text-anchor="middle">${esc(fmt(g.max))}</text>`;
+      s += `<text class="sp-dial" x="${x0}" y="${y0}" text-anchor="middle">${esc(g.min)}</text>`;
+      s += `<text class="sp-dial" x="${x1}" y="${y1}" text-anchor="middle">${esc(g.max)}</text>`;
     }
     s += ctx.text(asSpec(c.value), w / 2, (cy + r * 0.55) / G, "small sp-dial-value", "middle");
     s += `<g ${ctx.bind("needle", gaugeSpec(c), g)}><path d="M${cx} ${cy - r + 12} L${cx + 2.5} ${cy} L${cx} ${cy + 9} L${cx - 2.5} ${cy} Z" fill="#b3261e"/></g>`;

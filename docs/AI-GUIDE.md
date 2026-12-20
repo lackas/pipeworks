@@ -365,10 +365,8 @@ Decide a few numbers first (columns, gaps) and derive every coordinate from them
 - Running thresholds below the idle draw. A washing machine idles at 4 W, so `above: 5` shows it
   as running all day. Look at the current state in the export and put the threshold well above
   the idle value.
-- Raw states and YAML booleans. "off", "unavailable" and "false" reach the screen unless `map`
-  covers them; unquoted `Off` in YAML becomes the boolean false. Quote both sides of every map.
-- Seasonal devices. A dehumidifier unplugged for the winter shows "–" everywhere. Map
-  `unavailable` to a word such as "Winter break" so the card explains itself.
+- Raw states on screen ("off", "unavailable", "false") and seasonal devices that only show "–":
+  map them, see `map` under Value specs.
 - Brand names in titles. Name a component after its role (WALLBOX, BATTERY), not the product.
 - Too tall for the screen. A full-width card higher than the viewport needs scrolling; set
   `max_height: calc(100vh - 120px)` so it scales down instead.

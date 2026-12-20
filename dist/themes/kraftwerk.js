@@ -51,9 +51,6 @@
       PW.helpers.boxBody(c, ctx, { mainX: 5.1, mainTop: 3, rowsTop: 7.4 });
   };
 
-  // Tanks fill up with the temperature colour as far as the temperature is towards its target
-  const tank = (c, ctx) => PW.helpers.base("tank", { ...c, _fill_level: true }, ctx);
-
   const defs = `
 <pattern id="kw-tiles" width="${G}" height="${G}" patternUnits="userSpaceOnUse">
   <rect width="${G}" height="${G}" class="kw-grout"/>
@@ -123,8 +120,8 @@ text { letter-spacing: .3px; }
 .kw-btn { filter: none; fill: var(--pw-value); }
 .t-tank text { paint-order: stroke; stroke: var(--pw-panel); stroke-width: 5px; stroke-linejoin: round; }
 .t-tank .title { stroke: none; }
-.pw-rise { opacity: .75; stroke: var(--pw-value); stroke-width: 3; }
-.t-tank.on .pw-rise { opacity: .95; filter: brightness(1.2); }
+.pw-rise { fill-opacity: .75; stroke: var(--pw-value); stroke-width: 3; }
+.t-tank.on .pw-rise { fill-opacity: .95; filter: brightness(1.2); }
 /* The glow sits on the frame: the fill itself is clipped to the tank and would lose it */
 .t-tank.on > .frame { filter: drop-shadow(0 0 8px var(--pw-warm)); }
 .kw-trefoil-bg { fill: #ffd600; stroke: #141714; stroke-width: 2.5; }
@@ -137,7 +134,7 @@ text { letter-spacing: .3px; }
 }
 @media (prefers-reduced-motion: reduce) { .warn .led, .t-well .fill { animation: none; } }`,
     temperature: [[20, "#1e88e5"], [40, "#fb8c00"], [60, "#e53935"]],
-    symbols: { button, heat_pump: heatPump, tank },
+    symbols: { button, heat_pump: heatPump },
     chrome,
   });
 })();

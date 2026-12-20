@@ -38,7 +38,7 @@
     s += `<g class="bp-block"><rect class="bp-border bp-thick" x="${x}" y="${y}" width="${bw}" height="${bh}"/>`;
     s += `<line class="bp-border" x1="${x + bw - fw}" y1="${y}" x2="${x + bw - fw}" y2="${y + bh}"/>`;
     s += `<line class="bp-border" x1="${x + bw - fw}" y1="${y + bh / 2}" x2="${x + bw}" y2="${y + bh / 2}"/>`;
-    if (title) s += `<text class="bp-title" x="${x + 12}" y="${y + bh / 2 + 9}">${esc(title)}</text>`;
+    s += `<text class="bp-title" x="${x + 12}" y="${y + bh / 2 + 9}">${esc(title)}</text>`;
     s += `<text class="bp-field" x="${x + bw - fw + 8}" y="${y + bh / 2 - 7}">PIPEWORKS</text>`;
     s += `<text class="bp-field" x="${x + bw - fw + 8}" y="${y + bh - 7}">SHEET 1/1</text></g>`;
     return s;
@@ -120,6 +120,7 @@
 .comp.on > .frame { stroke-width: 2.4; }
 .led { stroke: var(--pw-frame); stroke-width: 1; }
 .fill, .level { mask: url(#bp-hatch-mask); opacity: 1; }
+.pw-rise { fill-opacity: 1; stroke: var(--pw-frame); stroke-width: 2; }
 .bp-closed { display: none; } .on .bp-closed { display: inline; } .on .bp-open { display: none; }
 .t-button.click:hover > .btn { stroke: var(--pw-hover); }
 .click:active .bp-closed { display: inline; } .click:active .bp-open { display: none; } .t-button.click:active { filter: none; }
