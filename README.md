@@ -4,8 +4,10 @@ Plant diagrams for Home Assistant: heat pumps, tanks, wells, pumps, valves, PV, 
 grid and wallboxes, connected by animated pipes and wires and bound to your entities.
 
 You do not write the YAML yourself. Give an AI agent [docs/AI-GUIDE.md](docs/AI-GUIDE.md), a few
-sentences about your installation and your entity list, and let it write the card. The card
-checks the config and names the faulty component or pipe, so the agent can fix its own mistakes.
+sentences about your installation and your entity list, and let it write the card. An agent that
+can reach your Home Assistant (through the MCP server integration, or the REST API with a
+long-lived access token) reads the entities itself. The card checks the config and names the
+faulty component or pipe, so the agent can fix its own mistakes.
 
 Pipes flow, pumps and wheels turn and well water moves while the plant runs:
 
@@ -40,12 +42,14 @@ With a row of gauges ([config](examples/steampunk-heat-pump.yaml)).
 Water and laundry room ([config](examples/water-laundry.yaml)) and energy flow with PV, battery,
 grid and wallbox ([config](examples/pv-battery-wallbox.yaml)).
 
-<p><img src="docs/gallery/own-water-laundry.png" width="49%" alt="Water and laundry room"> <img src="docs/gallery/own-energy.png" width="49%" alt="Energy flow"></p>
+<p><img src="docs/gallery/own-water-laundry.png" width="49%" alt="Water and laundry room, dark"> <img src="docs/gallery/own-water-laundry-light.png" width="49%" alt="Water and laundry room, light"></p>
+
+<p><img src="docs/gallery/own-energy.png" width="48.5%" alt="Energy flow, industrial"> <img src="docs/gallery/own-energy-starship.png" width="49.5%" alt="Energy flow, starship"></p>
 
 Per-valve timelines of the underfloor heating over 24 hours, open windows in blue
 ([config](examples/heating-circuits.yaml)).
 
-<img src="docs/gallery/own-heating-circuits.png" width="49%" alt="Heating circuit timelines">
+<p><img src="docs/gallery/own-heating-circuits.png" width="49%" alt="Heating circuit timelines, industrial"> <img src="docs/gallery/own-heating-circuits-steampunk.png" width="49%" alt="Heating circuit timelines, steampunk"></p>
 
 Air-to-water heat pump with gas boiler backup, solar thermal and two heating circuits, written by
 an agent that got only the guide, a short description and an entity list
@@ -55,13 +59,15 @@ an agent that got only the guide, a short description and an entity list
 
 ## Install
 
-With HACS: add `https://github.com/lackas/pipeworks` as a custom repository of type Dashboard,
-then install Pipeworks.
+From the Marketplace: add `https://github.com/lackas/pipeworks` as a custom repository of type
+Dashboard, then install Pipeworks.
 
 By hand: copy the contents of `dist/` to `/config/www/pipeworks/` and add
 `/local/pipeworks/pipeworks-card.js` as a dashboard resource (JavaScript module).
 
 ## Minimal example
+
+Normally the agent writes this for you. A small config looks like this:
 
 ```yaml
 type: custom:pipeworks-card

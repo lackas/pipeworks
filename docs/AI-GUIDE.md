@@ -22,9 +22,11 @@ pipes:                  # connections between component ports
 
 ## Workflow
 
-1. Ask the user for two things: a short description of the installation (what produces heat or
-   power, which storage, which circuits) and their entity list. The quickest export is
-   Developer tools > Template with
+1. Ask the user for a short description of the installation (what produces heat or power, which
+   storage, which circuits). If you can reach their Home Assistant (MCP server, or the REST API
+   `GET /api/states` with a long-lived access token the user creates under Profile > Security),
+   read the entities yourself and never print the token. Otherwise ask for the entity list; the
+   quickest export is Developer tools > Template with
    `{% for s in states %}{{ s.entity_id }},{{ s.state }},{{ s.attributes.unit_of_measurement }},{{ s.name }},{{ area_name(s.entity_id) }}
    {% endfor %}`. Only use entity ids that appear in that list. Entity ids are often named after
    the device, not its job (a washing machine may sit behind `switch.fritz_dect_200_5`), so match

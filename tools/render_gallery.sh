@@ -18,8 +18,11 @@ r examples/steampunk-heat-pump.yaml $G/own-steampunk-light.png --dark false
 r examples/starship-heat-pump.yaml $G/own-starship.png
 r examples/starship-heat-pump.yaml $G/own-starship-light.png --dark false
 r examples/water-laundry.yaml $G/own-water-laundry.png --width 1000
+r examples/water-laundry.yaml $G/own-water-laundry-light.png --width 1000 --dark false
 r examples/pv-battery-wallbox.yaml $G/own-energy.png --width 1140
+r "$(themed starship examples/pv-battery-wallbox.yaml)" $G/own-energy-starship.png --width 1140
 r "$(grep -v '^sticky_header' examples/heating-circuits.yaml > "$T/hc.yaml"; echo "$T/hc.yaml")" $G/own-heating-circuits.png
+r "$(themed steampunk "$T/hc.yaml")" $G/own-heating-circuits-steampunk.png
 
 A=tests/agent/air-heat-pump
 r $A/agent-config.yaml $G/air-heat-pump-industrial-dark.png --states $A/entities.csv

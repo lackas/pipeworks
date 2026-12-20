@@ -104,11 +104,28 @@ c.hass={{states:{json.dumps(st)},locale:{{language:'{a.lang}'}},themes:{{darkMod
     sz = cfg.get("size", [55, 33])
     # Themes with a frame reserve margins around the diagram (starship: 5.6 x 4.6 grid units)
     mw, mh = (5.6, 4.6) if cfg.get("theme") == "starship" else (0, 0)
-    h = int(w * (sz[1] + mh) / (sz[0] + mw)) + 2
+    # Render taller than needed (card borders, theme frames) and cut the empty page below the card
+    h = int(w * (sz[1] + mh) / (sz[0] + mw)) + 120
     subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", f"--window-size={w},{h}",
                     "--virtual-time-budget=6000", "--allow-file-access-from-files", f"--screenshot={Path(a.png).resolve()}", out_html.as_uri()],
                    check=True, capture_output=True)
+    trim_bottom(Path(a.png))
     print(a.png)
+
+
+def trim_bottom(png):
+    """Cut rows of plain page background above and below the card."""
+    from PIL import Image  # noqa: PLC0415
+
+    img = Image.open(png).convert("RGB")
+    bg = img.getpixel((img.width - 1, img.height - 1))
+    y = img.height
+    while y > 1 and all(img.getpixel((x, y - 1)) == bg for x in range(0, img.width, 4)):
+        y -= 1
+    top = 0
+    while top < y - 1 and all(img.getpixel((x, top)) == bg for x in range(0, img.width, 4)):
+        top += 1
+    img.crop((0, top, img.width, y)).save(png)
 
 
 if __name__ == "__main__":
