@@ -1029,7 +1029,7 @@ class PipeworksCard extends HTMLElement {
     const theme = this._theme;
     loadFonts(theme.fonts);
     // A theme may reserve a margin (grid units) around the diagram for its frame
-    const mg = { left: 0, top: 0, right: 0, bottom: 0, ...theme.margin };
+    const mg = { left: 0, top: 0, right: 0, bottom: 0, ...(typeof theme.margin === "function" ? theme.margin(cfg) : theme.margin) };
     const OW = W + mg.left + mg.right, OH = H + mg.top + mg.bottom;
     let body = `<defs>${theme.defs || ""}</defs>`;
     if (theme.chrome) body += theme.chrome(OW, OH, HELPERS, { title: cfg.title, margin: mg, size: [W, H] });

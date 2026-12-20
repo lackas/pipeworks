@@ -108,6 +108,15 @@
     `<path class="ss-warp" d="M9 31.5 H58"/>` +
     `<rect class="ss-core ss-glow" x="60" y="28" width="10" height="7" rx="3.5"/>`;
   const wallbox = (c, ctx) => PW.helpers.base("wallbox", { ...c, _vehicle: shuttle }, ctx);
+  // Button: two-part pill, coloured end cap and a long block with the label at its right end
+  const button = (c, ctx) => {
+    const [gw, gh] = c.size;
+    const w = P(gw), h = P(gh), r = h / 2, cap = r + 16, two = c.sub !== undefined;
+    return `<path class="ss-c4" d="M${r} 0 H${cap} V${h} H${r} A${r} ${r} 0 0 1 ${r} 0 Z"/>` +
+      `<path class="ss-acc" d="M${cap + 4} 0 H${w - r} A${r} ${r} 0 0 1 ${w - r} ${h} H${cap + 4} Z"/>` +
+      `<text class="ss-head ss-btn" x="${w - r}" y="${two ? r - 3 : r + 5}" text-anchor="end">${esc(c.title)}</text>` +
+      (two ? `<g class="ss-btn-sub">${ctx.text(asSpec(c.sub), (w - r) / G, (r + 13) / G, "small", "end")}</g>` : "");
+  };
   const junction = (c) => (c.dot === false ? "" : `<rect x="-5" y="-5" width="10" height="10" rx="2" class="ss-valve"/>`);
 
   // Ring of segments with a bright pointer, value in the centre
@@ -217,6 +226,8 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .comp.on .ss-acc { fill: var(--pw-active); }
 .comp.warn .ss-acc { fill: var(--pw-warn); animation: ss-blink 1s steps(2) infinite; }
 @keyframes ss-blink { 50% { opacity: .35; } }
+.ss-btn { font-size: 15px; }
+.ss-btn-sub .small { fill: #000; }
 .ss-head { fill: #000; font-size: 13px; font-weight: 700; letter-spacing: 2px; }
 .ss-readout { fill: var(--pw-bg); opacity: .85; }
 .ss-ring-bg { fill: none; stroke: var(--pw-off); stroke-width: 6; }
@@ -246,7 +257,7 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .divider { stroke: var(--pw-ss-c4); stroke-width: 3; opacity: .6; }`,
     temperature: [[20, "#6688ff"], [40, "#ff9900"], [60, "#ff5533"]],
     symbols: {
-      box, heat_pump: heatPump, tank, pump, fan, valve, valve3, junction, gauge, house, wallbox,
+      box, heat_pump: heatPump, tank, pump, fan, valve, valve3, junction, gauge, house, wallbox, button,
       // Data panels get the header block instead of a frame
       sun: (c, ctx) => panel(c) + PW.helpers.base("sun", { ...c, title: undefined }, ctx),
       ranking: (c, ctx) => panel(c) + PW.helpers.base("ranking", { ...c, title: undefined }, ctx),

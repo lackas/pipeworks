@@ -157,6 +157,18 @@
   // Timeline bars get a polished-metal sheen across the whole bar
   const timeline = (c, ctx) => PD.helpers.base("timeline", c, ctx) +
     `<rect width="${P(c.size[0])}" height="${P(c.size[1])}" fill="url(#sp-sheen)" pointer-events="none"/>`;
+  // Button: brass plate with a red mushroom push button that glows amber while running
+  const button = (c, ctx) => {
+    const [gw, gh] = c.size;
+    const w = P(gw), h = P(gh), two = c.sub !== undefined;
+    const r = Math.min(h / 2 - 7, 15), cx = 12 + r, cy = h / 2, tx = (cx + r + 8 + w - 8) / 2 / G;
+    return `<rect class="sp-plate" width="${w}" height="${h}" rx="${h / 2}" style="fill: var(--pw-panel)" stroke="url(#sp-brass)" stroke-width="3"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="url(#sp-brass)" stroke="#4a3410"/>` +
+      `<circle class="sp-knob" cx="${cx}" cy="${cy}" r="${r}"/>` +
+      `<ellipse cx="${cx - r * 0.3}" cy="${cy - r * 0.4}" rx="${r * 0.4}" ry="${r * 0.22}" fill="#fff" fill-opacity=".45"/>` +
+      `<text class="title" x="${P(tx)}" y="${P(two ? gh / 2 - 0.15 : gh / 2 + 0.3)}" text-anchor="middle">${esc(c.title)}</text>` +
+      (two ? ctx.text(asSpec(c.sub), tx, gh / 2 + 0.85, "small", "middle") : "");
+  };
   const junction = (c) => (c.dot === false ? "" : `<rect x="-7" y="-7" width="14" height="14" rx="3" fill="url(#sp-brass)" stroke="#4a3410"/>${rivet(0, 0, 2.4)}`);
 
   // Stone-lined shaft with brass rim, copper riser with paddle-wheel pump
@@ -329,6 +341,8 @@
 .sp-pipe .pipe-flow { stroke: #fff6dc; stroke-linecap: round; }
 .sp-wire .pipe-flow { stroke: #fff6dc; stroke-width: 2px; stroke-dasharray: 2 18; }
 .frame { stroke-width: 3; }
+.sp-knob { fill: #a3241a; stroke: #3a0d08; stroke-width: 1.5; }
+.on .sp-knob { fill: #ffbf4a; filter: drop-shadow(0 0 6px #ffbf4a); }
 .sp-cab { fill: #3a2a1a; } .ev-on .sp-cab { fill: #ffbf4a; }
 .sp-steam { fill: var(--pw-air); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .on .ev .spin { animation-duration: 2.4s; }
@@ -336,7 +350,7 @@
 @keyframes sp-steam { from { opacity: .9; transform: translate(0, 0) scale(.7); } to { opacity: 0; transform: translate(10px, -16px) scale(2); } }
 @media (prefers-reduced-motion: reduce) { .sp-steam { animation: none !important; } }`,
     temperature: [[20, "#4f7f8a"], [40, "#d0903c"], [60, "#c0442a"]],
-    symbols: { box, heat_pump: heatPump, tank, well, pump, valve, valve3, junction, gauge, wallbox, timeline },
+    symbols: { box, heat_pump: heatPump, tank, well, pump, valve, valve3, junction, gauge, wallbox, timeline, button },
     chrome,
     pipe,
     defs,

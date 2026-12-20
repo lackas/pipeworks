@@ -31,6 +31,7 @@
     s += `<rect width="${W}" height="${H}" fill="url(#bp-grid)"/>`;
     s += `<rect class="bp-border" x="6" y="6" width="${W - 12}" height="${H - 12}"/>`;
     s += `<rect class="bp-border bp-thick" x="12" y="12" width="${W - 24}" height="${H - 24}"/>`;
+    if (!title) return s;
     // Title block: title on the left, small fields on the right
     const bh = P(margin.bottom) - 20, bw = Math.min(W - 40, P(24)), x = W - 12 - bw, y = H - 12 - bh;
     const fw = P(7);
@@ -59,11 +60,24 @@
   <feDisplacementMap in="SourceGraphic" scale="2.2"/>
 </filter>`;
 
+  // Button as the circuit symbol of a push button: open contact, closed while running
+  const button = (c, ctx) => {
+    const [gw, gh] = c.size;
+    const w = P(gw), h = P(gh), two = c.sub !== undefined, tx = (54 + w) / 2 / G;
+    return `<rect class="frame btn" width="${w}" height="${h}" rx="4"/>` +
+      `<g transform="translate(9 ${h / 2 - 18}) scale(1.3)" style="stroke-width: 1.5px"><path class="glyph-line" d="M0 22 H8 M24 22 H32"/>` +
+      `<path class="glyph-line bp-open" d="M8 22 L24 13"/><path class="glyph-line bp-closed" d="M8 22 H24"/>` +
+      `<path class="glyph-line" style="stroke-dasharray: 2 2" d="M16 17 V5"/><path class="glyph-line" d="M10 8 V5 H22 V8"/></g>` +
+      `<text class="title" x="${P(tx)}" y="${P(two ? gh / 2 - 0.15 : gh / 2 + 0.3)}" text-anchor="middle">${esc(c.title)}</text>` +
+      (two ? ctx.text(PW.helpers.asSpec(c.sub), tx, gh / 2 + 0.85, "small", "middle") : "");
+  };
+
   PW.registerTheme("blueprint", {
     extends: "industrial",
     label: "Blueprint",
     fonts: ["https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap"],
-    margin: { left: 0.8, top: 0.8, right: 0.8, bottom: 3.2 },
+    // The title block sits in the bottom margin; without a title there is none
+    margin: (cfg) => ({ left: 0.8, top: 0.8, right: 0.8, bottom: cfg.title ? 3.2 : 0.8 }),
     drawsTitle: true,
     vars: {
       font: '"Architects Daughter", "Comic Sans MS", cursive',
@@ -106,8 +120,10 @@
 .comp.on > .frame { stroke-width: 2.4; }
 .led { stroke: var(--pw-frame); stroke-width: 1; }
 .fill, .level { mask: url(#bp-hatch-mask); opacity: 1; }
+.bp-closed { display: none; } .on .bp-closed { display: inline; } .on .bp-open { display: none; }
 .t-tank text, .t-well text { paint-order: stroke; stroke: var(--pw-bg); stroke-width: 6px; stroke-linejoin: round; }`,
     temperature: [[20, "#a8d8ff"], [40, "#ffe08a"], [60, "#ffb3a6"]],
+    symbols: { button },
     chrome,
     pipe,
   });
