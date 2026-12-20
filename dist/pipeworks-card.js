@@ -67,6 +67,8 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 .level { fill: var(--pw-ok); opacity: .55; }
 .click { cursor: pointer; }
 .click:hover { fill: var(--pw-hover); }
+.t-button.click:hover > .btn { stroke: var(--pw-hover); }
+.t-button.click:active { filter: brightness(1.25); }
 .m-hot { --m: var(--pw-hot); } .m-warm { --m: var(--pw-warm); } .m-cold { --m: var(--pw-cold); }
 .m-brine { --m: var(--pw-brine); } .m-water { --m: var(--pw-water); } .m-power { --m: var(--pw-power); }
 .m-gas { --m: var(--pw-gas); } .m-air { --m: var(--pw-air); }
@@ -135,7 +137,13 @@ const THEMES = {
 .frame { filter: drop-shadow(0 0 calc(5px * var(--pw-glow)) var(--pw-frame)); }
 .symbol, .glyph-line { filter: drop-shadow(0 0 calc(4px * var(--pw-glow)) var(--pw-symbol)); }
 :host(:not([mode="light"])) .title { filter: drop-shadow(0 0 4px var(--pw-title)); }
-:host(:not([mode="light"])) .big, :host(:not([mode="light"])) .mid { filter: drop-shadow(0 0 6px var(--pw-frame)); }`,
+:host(:not([mode="light"])) .big, :host(:not([mode="light"])) .mid { filter: drop-shadow(0 0 6px var(--pw-frame)); }
+.t-heat_pump.on > .frame { animation: neon-pulse 2.4s ease-in-out infinite alternate; }
+@keyframes neon-pulse {
+  from { filter: drop-shadow(0 0 calc(2px * var(--pw-glow)) var(--pw-active)); }
+  to { filter: drop-shadow(0 0 calc(9px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(20px * var(--pw-glow)) var(--pw-active)); }
+}
+@media (prefers-reduced-motion: reduce) { .t-heat_pump.on > .frame { animation: none; } }`,
     temperature: [[20, "#00c8ff"], [40, "#d45bff"], [60, "#ff2b6d"]],
   },
 };

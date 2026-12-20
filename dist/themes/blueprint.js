@@ -121,6 +121,8 @@
 .led { stroke: var(--pw-frame); stroke-width: 1; }
 .fill, .level { mask: url(#bp-hatch-mask); opacity: 1; }
 .bp-closed { display: none; } .on .bp-closed { display: inline; } .on .bp-open { display: none; }
+.t-button.click:hover > .btn { stroke: var(--pw-hover); }
+.click:active .bp-closed { display: inline; } .click:active .bp-open { display: none; } .t-button.click:active { filter: none; }
 .t-tank text, .t-well text { paint-order: stroke; stroke: var(--pw-bg); stroke-width: 6px; stroke-linejoin: round; }`,
     temperature: [[20, "#a8d8ff"], [40, "#ffe08a"], [60, "#ffb3a6"]],
     symbols: { button },

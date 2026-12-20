@@ -343,6 +343,8 @@
 .frame { stroke-width: 3; }
 .sp-knob { fill: #a3241a; stroke: #3a0d08; stroke-width: 1.5; }
 .on .sp-knob { fill: #ffbf4a; filter: drop-shadow(0 0 6px #ffbf4a); }
+.click:hover .sp-knob { fill: #c8382a; } .on.click:hover .sp-knob { fill: #ffd27a; }
+.click:active .sp-knob { fill: #6e140e; } .t-button.click:active { filter: none; }
 .sp-cab { fill: #3a2a1a; } .ev-on .sp-cab { fill: #ffbf4a; }
 .sp-steam { fill: var(--pw-air); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .on .ev .spin { animation-duration: 2.4s; }

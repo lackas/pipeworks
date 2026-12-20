@@ -227,6 +227,7 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .comp.warn .ss-acc { fill: var(--pw-warn); animation: ss-blink 1s steps(2) infinite; }
 @keyframes ss-blink { 50% { opacity: .35; } }
 .ss-btn { font-size: 15px; }
+.t-button.click:hover .ss-acc { fill: var(--pw-ss-c2); }
 .ss-btn-sub .small { fill: #000; }
 .ss-head { fill: #000; font-size: 13px; font-weight: 700; letter-spacing: 2px; }
 .ss-readout { fill: var(--pw-bg); opacity: .85; }
