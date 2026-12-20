@@ -33,19 +33,25 @@ Home Assistant or is set with `mode`. Shown with live data from a ground-water h
 
 ### Industrial
 
+A control room. The light mode follows the grey style of modern plant displays, with colour only
+where something happens.
+
 <p><img src="docs/gallery/own-industrial-light.png" width="49%" alt="Industrial, light"> <img src="docs/gallery/own-industrial-dark.png" width="49%" alt="Industrial, dark"></p>
 
 ### More themes
 
-Neon and steampunk, the steampunk one with a row of gauges ([config](examples/steampunk-heat-pump.yaml)):
+Neon, the same drawings in glowing colours, and steampunk with brass plates, copper boilers and a
+row of gauges ([config](examples/steampunk-heat-pump.yaml)):
 
 <p><img src="docs/gallery/own-neon-light.png" width="25.2%" alt="Neon, light"> <img src="docs/gallery/own-neon.png" width="25.2%" alt="Neon, dark"> <img src="docs/gallery/own-steampunk-light.png" width="23.3%" alt="Steampunk, light"> <img src="docs/gallery/own-steampunk.png" width="23.3%" alt="Steampunk, dark"></p>
 
-Starship and blueprint:
+Starship, a science-fiction console with an elbowed frame, and blueprint, a technical drawing on
+blueprint paper with hatched tanks and a title block:
 
 <p><img src="docs/gallery/own-starship-light.png" width="24.9%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24.9%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="23.6%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="23.6%" alt="Blueprint, dark"></p>
 
-Kraftwerk, a 1970s power-plant control room:
+Kraftwerk, a 1970s power-plant control room with a mosaic wall, red lamps for running and green
+for off:
 
 <p><img src="docs/gallery/own-kraftwerk-light.png" width="23.9%" alt="Kraftwerk, light"> <img src="docs/gallery/own-kraftwerk.png" width="23.9%" alt="Kraftwerk, dark"></p>
 

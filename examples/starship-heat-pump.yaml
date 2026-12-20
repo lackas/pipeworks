@@ -139,8 +139,8 @@ components:
     at: [26.5, 5.2]
     size: [6.5, 6]
     title: HOT WATER
-    # max: the sight glass (steampunk) fills up to the target temperature
-    temperature: { entity: sensor.cu401b_g_dhw_storage_temperature, max: number.cu401b_g_dhw_temperature }
+    # level (steampunk sight glass, kraftwerk fill) from the recharge threshold up to the target temperature
+    temperature: { entity: sensor.cu401b_g_dhw_storage_temperature, min: sensor.dhw_recharge_threshold, max: number.cu401b_g_dhw_temperature }
     # on while the hot water charges (neon: the frame pulses)
     running: binary_sensor.cu401b_g_dhw_charging
     main: sensor.cu401b_g_dhw_storage_temperature
