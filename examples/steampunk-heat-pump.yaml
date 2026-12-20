@@ -149,6 +149,7 @@ components:
     size: [5.5, 16]
     title: BUFFER
     temperature: sensor.cu401b_g_buffer_main_temperature
+    fill_to: 40   # underfloor heating: the buffer rarely exceeds 40 °C
     main: sensor.cu401b_g_buffer_main_temperature
     sub: { entity: sensor.cu401b_g_buffer_main_temperature, trend: 15m }
 
