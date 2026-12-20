@@ -326,7 +326,12 @@ define("tank", {
     const rise = c._fill_level ? ` ${ctx.bind("level", { min: 20, max: 60, ...asSpec(c.temperature) }, { y: 6, h: P(h) - 12 })}` : "";
     // The dash pattern strokes only the top edge, so a theme can draw the level line with a stroke colour
     const edge = rise ? ` stroke-dasharray="${P(w) - 12} 99999"` : "";
-    if (temp) s += `<rect class="fill${rise ? " pw-rise" : ""}" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rise ? 0 : rx - 4}" fill="url(#${gid})"${rise}${edge}/>`;
+    const fillRect = `<rect class="fill${rise ? " pw-rise" : ""}" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rise ? 0 : rx - 4}" fill="url(#${gid})"${rise}${edge}/>`;
+    // A rising fill is clipped to the rounded inside of the tank, so it fills the real shape
+    if (temp && rise) {
+      const cid = `tc-${ctx.uid}-${c.id}`;
+      s += `<clipPath id="${cid}"><rect x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rx - 4}"/></clipPath><g class="pw-rise-clip" clip-path="url(#${cid})">${fillRect}</g>`;
+    } else if (temp) s += fillRect;
     if (c.level !== undefined) {
       s += `<rect class="level" x="6" y="6" width="${P(w) - 12}" height="0" ${ctx.bind("level", asSpec(c.level), { y: 6, h: P(h) - 12 })}/>`;
     }

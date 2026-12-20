@@ -124,16 +124,23 @@ text { letter-spacing: .3px; }
 .t-tank text { paint-order: stroke; stroke: var(--pw-panel); stroke-width: 5px; stroke-linejoin: round; }
 .t-tank .title { stroke: none; }
 .pw-rise { opacity: .75; stroke: var(--pw-value); stroke-width: 3; }
-.t-tank.on .pw-rise { opacity: .95; filter: brightness(1.2) drop-shadow(0 0 8px var(--pw-warm)); }
+.t-tank.on .pw-rise { opacity: .95; filter: brightness(1.2); }
+/* The glow sits on the frame: the fill itself is clipped to the tank and would lose it */
+.t-tank.on > .frame { filter: drop-shadow(0 0 8px var(--pw-warm)); }
 .kw-trefoil-bg { fill: #ffd600; stroke: #141714; stroke-width: 2.5; }
 .kw-trefoil { fill: #141714; }
 /* The well glows radioactive green and pulses, it is a power plant after all */
-.t-well .fill { fill: #39ff14 !important; animation: pd-slosh 3.2s ease-in-out infinite alternate, kw-rad 1.7s ease-in-out infinite alternate; }
-@keyframes kw-rad {
-  from { opacity: .55; filter: drop-shadow(0 0 2px #39ff14); }
-  to { opacity: 1; filter: drop-shadow(0 0 8px #39ff14) drop-shadow(0 0 16px #39ff14); }
+.t-well .fill { fill: #39ff14 !important; animation: pd-slosh 3.2s ease-in-out infinite alternate, kw-rad 1.1s cubic-bezier(.5, 0, .2, 1) infinite alternate; }
+.t-well > .frame { stroke: #39ff14; animation: kw-rad-frame 1.1s cubic-bezier(.5, 0, .2, 1) infinite alternate; }
+@keyframes kw-rad-frame {
+  from { filter: drop-shadow(0 0 1px #39ff14); }
+  to { filter: drop-shadow(0 0 12px #39ff14) drop-shadow(0 0 28px #7dff4a); }
 }
-@media (prefers-reduced-motion: reduce) { .warn .led, .t-well .fill { animation: none; } }`,
+@keyframes kw-rad {
+  from { opacity: .3; filter: brightness(.8) drop-shadow(0 0 1px #39ff14); }
+  to { opacity: 1; filter: brightness(1.5) drop-shadow(0 0 10px #39ff14) drop-shadow(0 0 22px #39ff14) drop-shadow(0 0 34px #7dff4a); }
+}
+@media (prefers-reduced-motion: reduce) { .warn .led, .t-well .fill, .t-well > .frame { animation: none; } }`,
     temperature: [[20, "#1e88e5"], [40, "#fb8c00"], [60, "#e53935"]],
     symbols: { button, heat_pump: heatPump, tank },
     chrome,
