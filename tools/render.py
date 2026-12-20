@@ -84,7 +84,7 @@ def main():
     w = a.width
     html = f"""<!doctype html><html><body style="background:{"#111" if a.dark == "true" else "#fafafa"};margin:0;width:{w}px">
 <script>class HaCard extends HTMLElement{{}};customElements.define('ha-card',HaCard);</script>
-<script type="module" src="{(ROOT / 'pipeworks-card.js').as_uri()}"></script>{extra}
+<script type="module" src="{(ROOT / 'dist' / 'pipeworks-card.js').as_uri()}"></script>{extra}
 <pipeworks-card id=c></pipeworks-card>
 <pre id=err style="color:red"></pre>
 <script type="module">

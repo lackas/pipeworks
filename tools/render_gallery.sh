@@ -12,18 +12,17 @@ themed() { (echo "theme: $1"; grep -v '^theme:' "$2") > "$T/$1-$(basename "$2")"
 r examples/heat-pump-well.yaml $G/own-industrial-dark.png
 r examples/heat-pump-well.yaml $G/own-industrial-light.png --dark false
 r "$(themed neon examples/heat-pump-well.yaml)" $G/own-neon.png
+r "$(themed neon examples/heat-pump-well.yaml)" $G/own-neon-light.png --dark false
 r examples/steampunk-heat-pump.yaml $G/own-steampunk.png
 r examples/steampunk-heat-pump.yaml $G/own-steampunk-light.png --dark false
 r examples/starship-heat-pump.yaml $G/own-starship.png
 r examples/starship-heat-pump.yaml $G/own-starship-light.png --dark false
 r examples/water-laundry.yaml $G/own-water-laundry.png --width 1000
 r examples/pv-battery-wallbox.yaml $G/own-energy.png --width 1140
+r "$(grep -v '^sticky_header' examples/heating-circuits.yaml > "$T/hc.yaml"; echo "$T/hc.yaml")" $G/own-heating-circuits.png
 
 A=tests/agent/air-heat-pump
-B=tests/agent/pv-energy
 r $A/agent-config.yaml $G/air-heat-pump-industrial-dark.png --states $A/entities.csv
 r $A/agent-config.yaml $G/air-heat-pump-industrial-light.png --states $A/entities.csv --dark false
-r "$(themed steampunk $A/agent-config.yaml)" $G/air-heat-pump-steampunk.png --states $A/entities.csv
-r "$(themed neon $B/agent-config.yaml)" $G/pv-energy-neon.png --states $B/entities.csv
 rm -r "$T"
 echo "gallery rendered"

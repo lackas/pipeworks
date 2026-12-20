@@ -1,73 +1,65 @@
 # Pipeworks
 
-A plant schematic kit for Home Assistant, built to be driven by an AI agent.
+Plant diagrams for Home Assistant: heat pumps, tanks, wells, pumps, valves, PV, batteries, the
+grid and wallboxes, connected by animated pipes and wires and bound to your entities.
 
-Pipeworks draws heat pumps, tanks, wells, pumps, valves, fans, PV, batteries, the grid and zones
-on a grid, connects them with animated pipes, ducts and wires, and binds every value and every
-flow to your entities. It ships the drawings and themes (industrial, neon, steampunk, starship; each
-with a light and a dark palette), so a diagram never needs hand-drawn SVG.
+You do not write the YAML yourself. Give an AI agent [docs/AI-GUIDE.md](docs/AI-GUIDE.md), a few
+sentences about your installation and your entity list, and let it write the card. The card
+checks the config and names the faulty component or pipe, so the agent can fix its own mistakes.
 
-**You are not expected to write the YAML yourself.** Give an AI agent (Claude, ChatGPT, Codex,
-Gemini) three things and let it write the card:
+Pipes flow, pumps and wheels turn and well water moves while the plant runs:
 
-1. [docs/AI-GUIDE.md](docs/AI-GUIDE.md), the complete reference written for agents,
-2. a few sentences about your installation ("air-to-water heat pump, 300 l hot water tank, two
-   heating circuits, gas boiler as backup"),
-3. your entity list (the guide says how to export it).
+<img src="docs/gallery/animation.gif" width="400" alt="Well pump and heat pump running">
 
-The card checks the config when it loads and reports errors with the exact component or pipe,
-so the agent can fix its own mistakes when you paste the message back. Any plant that can be
-drawn from the components can be built this way; there is no fixed layout to fit into, and no
-feature request needed for "one more pump".
+## Themes
 
-The guide is tested by giving it to fresh agents with nothing else and rendering what they write.
+One config, only the `theme` line differs. Each theme has a light and a dark mode that follows
+Home Assistant or is set with `mode`. Shown with live data from a ground-water heat pump
+([config](examples/heat-pump-well.yaml)).
 
-## One plant, many looks
+### Industrial
 
-A real ground-water heat pump with well, hot water tank, buffer and three floors of underfloor
-heating, live data ([config](examples/heat-pump-well.yaml)). Only the
-`theme` line differs; steampunk adds a row of `gauge` components
-([config](examples/steampunk-heat-pump.yaml)).
+<p><img src="docs/gallery/own-industrial-dark.png" width="49%" alt="Industrial, dark"> <img src="docs/gallery/own-industrial-light.png" width="49%" alt="Industrial, light"></p>
 
-![Industrial dark](docs/gallery/own-industrial-dark.png)
-![Industrial light](docs/gallery/own-industrial-light.png)
-![Neon](docs/gallery/own-neon.png)
-![Steampunk dark](docs/gallery/own-steampunk.png)
-![Steampunk light](docs/gallery/own-steampunk-light.png)
-![Starship](docs/gallery/own-starship.png)
-![Starship light](docs/gallery/own-starship-light.png)
+### Neon
 
-Not only heating: water and laundry room with a well pump, softener, room climate against
-outdoor air and an exhaust fan ([config](examples/water-laundry.yaml)), and an energy flow with PV,
-battery, grid and a wallbox that draws the car once it is plugged in
-([config](examples/pv-battery-wallbox.yaml)):
+<p><img src="docs/gallery/own-neon.png" width="49%" alt="Neon, dark"> <img src="docs/gallery/own-neon-light.png" width="49%" alt="Neon, light"></p>
 
-![Water and laundry room](docs/gallery/own-water-laundry.png)
-![Energy flow](docs/gallery/own-energy.png)
+### Steampunk
 
-## Gallery: written by agents
+With a row of gauges ([config](examples/steampunk-heat-pump.yaml)).
 
-Each diagram below was written by an AI agent that got only [the guide](docs/AI-GUIDE.md), a
-few sentences about a fictional plant and an entity list ([scenarios](tests/agent/)). The
-configs are kept as the agents wrote them, with two edits: one quoting fix in a `map` that the
-guide now warns about, and a neutral wallbox name instead of a brand. The theme is a single line, so the same config is shown in several.
+<p><img src="docs/gallery/own-steampunk.png" width="49%" alt="Steampunk, dark"> <img src="docs/gallery/own-steampunk-light.png" width="49%" alt="Steampunk, light"></p>
 
-**Air-to-water heat pump with gas boiler backup, solar thermal and two heating circuits**
-(Claude Sonnet), industrial dark and light, and steampunk:
+### Starship
 
-![Air-to-water heat pump, industrial dark](docs/gallery/air-heat-pump-industrial-dark.png)
-![Air-to-water heat pump, industrial light](docs/gallery/air-heat-pump-industrial-light.png)
-![Air-to-water heat pump, steampunk](docs/gallery/air-heat-pump-steampunk.png)
+<p><img src="docs/gallery/own-starship.png" width="49%" alt="Starship, dark"> <img src="docs/gallery/own-starship-light.png" width="49%" alt="Starship, light"></p>
 
-**PV, home battery, grid, wallbox, heat pump and pool pump** (Claude Haiku), neon:
+## Other plants
 
-![PV energy flow, neon](docs/gallery/pv-energy-neon.png)
+Water and laundry room ([config](examples/water-laundry.yaml)) and energy flow with PV, battery,
+grid and wallbox ([config](examples/pv-battery-wallbox.yaml)).
+
+<p><img src="docs/gallery/own-water-laundry.png" width="49%" alt="Water and laundry room"> <img src="docs/gallery/own-energy.png" width="49%" alt="Energy flow"></p>
+
+Per-valve timelines of the underfloor heating over 24 hours, open windows in blue
+([config](examples/heating-circuits.yaml)).
+
+<img src="docs/gallery/own-heating-circuits.png" width="49%" alt="Heating circuit timelines">
+
+Air-to-water heat pump with gas boiler backup, solar thermal and two heating circuits, written by
+an agent that got only the guide, a short description and an entity list
+([scenario](tests/agent/air-heat-pump/)).
+
+<p><img src="docs/gallery/air-heat-pump-industrial-dark.png" width="49%" alt="Agent-written heat pump, dark"> <img src="docs/gallery/air-heat-pump-industrial-light.png" width="49%" alt="Agent-written heat pump, light"></p>
 
 ## Install
 
-Copy `pipeworks-card.js` and the `themes/` folder to `/config/www/pipeworks/` and add
-`/local/pipeworks/pipeworks-card.js` as a dashboard resource (JavaScript module). Themes with
-their own drawings load on first use. HACS support will follow.
+With HACS: add `https://github.com/lackas/pipeworks` as a custom repository of type Dashboard,
+then install Pipeworks.
+
+By hand: copy the contents of `dist/` to `/config/www/pipeworks/` and add
+`/local/pipeworks/pipeworks-card.js` as a dashboard resource (JavaScript module).
 
 ## Minimal example
 
@@ -86,23 +78,18 @@ pipes:
   - { from: pump.right, to: zone.left:3, medium: warm, flow: switch.circulation_pump }
 ```
 
-Full reference: [docs/AI-GUIDE.md](docs/AI-GUIDE.md). Real configs: [examples/](examples/).
+Clicking a value opens its entity. On touch devices two fingers zoom and a double tap resets.
 
-On touch devices the diagram zooms with two fingers, pans with one while zoomed and resets on
-double tap. Clicking a value opens its entity.
+## Own themes and symbols
 
-## Themes and own symbols
-
-Change colours per card with `theme_vars`, or load an extra JavaScript resource that calls
-`window.Pipeworks.registerTheme(name, { vars, dark, light, css, temperature, symbols })` or
-`window.Pipeworks.registerComponent(type, { size, ports, draw })`. Free SVG in YAML is not
-supported on purpose: configs pasted from elsewhere stay data, not code.
+Colours per card with `theme_vars`. Whole themes and new symbols are JavaScript resources that
+call `window.Pipeworks.registerTheme` or `window.Pipeworks.registerComponent`. YAML cannot carry
+SVG, so a config pasted from elsewhere stays data.
 
 ## Development
 
-`tools/render.py <config> <out.png>` renders a config with live data from your Home Assistant in
-headless Chrome (`--states file.csv` for fictional data, `--lang en` for the number format);
-`tools/render_gallery.sh` renders all images in `docs/gallery`.
+`tools/render.py <config> <out.png>` renders a config with live data in headless Chrome
+(`--states file.csv` for made-up data). `tools/render_gallery.sh` renders `docs/gallery`.
 
 ## License
 

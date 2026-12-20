@@ -10,5 +10,5 @@ is a plant description plus an entity export with fictional states.
 3. Render: `tools/render.py config.yaml out.png --states entities.csv` (drop the header line
    first) and look at it. The card's own validation errors appear in red below the image.
 
-Run each scenario with a small and a large model. Feed what was unclear back into the guide.
-`agent-config.yaml` is what an agent wrote in round 2 (December 2026), used for the gallery.
+Run each scenario with a small and a large model and feed what was unclear back into the guide.
+`air-heat-pump/agent-config.yaml` is the agent config shown in the README.

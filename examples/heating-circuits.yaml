@@ -1,0 +1,1071 @@
+# One timeline per underfloor heating valve over the last 24 h, grouped by floor, with open windows
+# in blue. Generated from the valve entities; sticky_header keeps title and legend visible.
+type: custom:pipeworks-card
+title: HEATING CIRCUITS (24 H)
+size:
+- 55
+- 55.0
+sticky_header: 2.4
+components:
+- id: t_og
+  type: text
+  at:
+  - 1.2
+  - 3.2
+  text: UPPER FLOOR
+- id: og_buro
+  type: timeline
+  at:
+  - 12
+  - 4.2
+  size:
+  - 42
+  - 0.75
+  label: Office
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_buro
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_buro
+      above: 0
+  legend:
+  - 30
+  - 1.6
+- id: og_esszimmer_1
+  type: timeline
+  at:
+  - 12
+  - 5.300000000000001
+  size:
+  - 42
+  - 0.75
+  label: Dining room 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_1
+      above: 0
+- id: og_esszimmer_2
+  type: timeline
+  at:
+  - 12
+  - 6.4
+  size:
+  - 42
+  - 0.75
+  label: Dining room 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_2
+      above: 0
+- id: og_esszimmer_3
+  type: timeline
+  at:
+  - 12
+  - 7.5
+  size:
+  - 42
+  - 0.75
+  label: Dining room 3
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_3
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_esszimmer_3
+      above: 0
+- id: og_flur
+  type: timeline
+  at:
+  - 12
+  - 8.6
+  size:
+  - 42
+  - 0.75
+  label: Hall
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.df_flur
+      - binary_sensor.df_treppenturm
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_flur
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_flur
+      above: 0
+- id: og_gaste_wc
+  type: timeline
+  at:
+  - 12
+  - 9.7
+  size:
+  - 42
+  - 0.75
+  label: Guest WC
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_gaste_wc
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_gaste_wc
+      above: 0
+- id: og_hauswirtschaft
+  type: timeline
+  at:
+  - 12
+  - 10.799999999999999
+  size:
+  - 42
+  - 0.75
+  label: Utility room
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_hauswirtschaft
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_hauswirtschaft
+      above: 0
+- id: og_kuche_1
+  type: timeline
+  at:
+  - 12
+  - 11.899999999999999
+  size:
+  - 42
+  - 0.75
+  label: Kitchen 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.df_kuche
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_kuche_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_kuche_1
+      above: 0
+- id: og_kuche_2
+  type: timeline
+  at:
+  - 12
+  - 12.999999999999998
+  size:
+  - 42
+  - 0.75
+  label: Kitchen 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.df_kuche
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_kuche_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_kuche_2
+      above: 0
+- id: og_masterbad
+  type: timeline
+  at:
+  - 12
+  - 14.099999999999998
+  size:
+  - 42
+  - 0.75
+  label: Master bath
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_masterbad
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_masterbad
+      above: 0
+- id: og_masterbad_fenster
+  type: timeline
+  at:
+  - 12
+  - 15.199999999999998
+  size:
+  - 42
+  - 0.75
+  label: Master bath window
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_masterbad_fenster
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_masterbad_fenster
+      above: 0
+- id: og_schlafzimmer_1
+  type: timeline
+  at:
+  - 12
+  - 16.299999999999997
+  size:
+  - 42
+  - 0.75
+  label: Bedroom 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_1
+      above: 0
+- id: og_schlafzimmer_2
+  type: timeline
+  at:
+  - 12
+  - 17.4
+  size:
+  - 42
+  - 0.75
+  label: Bedroom 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_2
+      above: 0
+- id: og_schlafzimmer_3
+  type: timeline
+  at:
+  - 12
+  - 18.5
+  size:
+  - 42
+  - 0.75
+  label: Bedroom 3
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_3
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_schlafzimmer_3
+      above: 0
+- id: og_wohnzimmer_1
+  type: timeline
+  at:
+  - 12
+  - 19.6
+  size:
+  - 42
+  - 0.75
+  label: Living room 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_1
+      above: 0
+- id: og_wohnzimmer_2
+  type: timeline
+  at:
+  - 12
+  - 20.700000000000003
+  size:
+  - 42
+  - 0.75
+  label: Living room 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_2
+      above: 0
+- id: og_wohnzimmer_3
+  type: timeline
+  at:
+  - 12
+  - 21.800000000000004
+  size:
+  - 42
+  - 0.75
+  label: Living room 3
+  axis: true
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_3
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_og_wohnzimmer_3
+      above: 0
+- id: t_eg
+  type: text
+  at:
+  - 1.2
+  - 24.500000000000007
+  text: GROUND FLOOR
+- id: eg_ankleide
+  type: timeline
+  at:
+  - 12
+  - 25.500000000000007
+  size:
+  - 42
+  - 0.75
+  label: Dressing room
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_ankleide
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_ankleide
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_ankleide
+      above: 0
+- id: eg_arbeitszimmer
+  type: timeline
+  at:
+  - 12
+  - 26.60000000000001
+  size:
+  - 42
+  - 0.75
+  label: Study
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_arbeitszimmer
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_arbeitszimmer
+      above: 0
+- id: eg_badezimmer
+  type: timeline
+  at:
+  - 12
+  - 27.70000000000001
+  size:
+  - 42
+  - 0.75
+  label: Bathroom
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_badezimmer
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_badezimmer
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_badezimmer
+      above: 0
+- id: eg_flur
+  type: timeline
+  at:
+  - 12
+  - 28.80000000000001
+  size:
+  - 42
+  - 0.75
+  label: Hall
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_flur
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_flur
+      above: 0
+- id: eg_flur_schlafen
+  type: timeline
+  at:
+  - 12
+  - 29.900000000000013
+  size:
+  - 42
+  - 0.75
+  label: Bedroom hall
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_flur_schlafen
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_flur_schlafen
+      above: 0
+- id: eg_kinderzimmer_1
+  type: timeline
+  at:
+  - 12
+  - 31.000000000000014
+  size:
+  - 42
+  - 0.75
+  label: Kids room 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderzimmer_1
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_kinderzimmer_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_kinderzimmer_1
+      above: 0
+- id: eg_kinderzimmer_2
+  type: timeline
+  at:
+  - 12
+  - 32.100000000000016
+  size:
+  - 42
+  - 0.75
+  label: Kids room 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderzimmer_2
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_kinderzimmer_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_kinderzimmer_2
+      above: 0
+- id: eg_kuche
+  type: timeline
+  at:
+  - 12
+  - 33.20000000000002
+  size:
+  - 42
+  - 0.75
+  label: Kitchen
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kuche
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_kuche
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_kuche
+      above: 0
+- id: eg_schlafzimmer
+  type: timeline
+  at:
+  - 12
+  - 34.30000000000002
+  size:
+  - 42
+  - 0.75
+  label: Bedroom
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_schlafzimmer
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_schlafzimmer
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_schlafzimmer
+      above: 0
+- id: eg_wohnzimmer_1
+  type: timeline
+  at:
+  - 12
+  - 35.40000000000002
+  size:
+  - 42
+  - 0.75
+  label: Living room 1
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderspielecke
+      - binary_sensor.hmip_shutter_contact_invisible
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_1
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_1
+      above: 0
+- id: eg_wohnzimmer_2
+  type: timeline
+  at:
+  - 12
+  - 36.50000000000002
+  size:
+  - 42
+  - 0.75
+  label: Living room 2
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderspielecke
+      - binary_sensor.hmip_shutter_contact_invisible
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_2
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_2
+      above: 0
+- id: eg_wohnzimmer_3
+  type: timeline
+  at:
+  - 12
+  - 37.60000000000002
+  size:
+  - 42
+  - 0.75
+  label: Living room 3
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderspielecke
+      - binary_sensor.hmip_shutter_contact_invisible
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_3
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_3
+      above: 0
+- id: eg_wohnzimmer_4
+  type: timeline
+  at:
+  - 12
+  - 38.700000000000024
+  size:
+  - 42
+  - 0.75
+  label: Living room 4
+  axis: true
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_eg_kinderspielecke
+      - binary_sensor.hmip_shutter_contact_invisible
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_4
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_eg_wohnzimmer_4
+      above: 0
+- id: t_kl
+  type: text
+  at:
+  - 1.2
+  - 41.40000000000003
+  text: BASEMENT
+- id: kl_arbeitszimmer
+  type: timeline
+  at:
+  - 12
+  - 42.40000000000003
+  size:
+  - 42
+  - 0.75
+  label: Study
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_kl_arbeitszimmer
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_arbeitszimmer
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_arbeitszimmer
+      above: 0
+- id: kl_flur
+  type: timeline
+  at:
+  - 12
+  - 43.50000000000003
+  size:
+  - 42
+  - 0.75
+  label: Hall
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_flur
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_flur
+      above: 0
+- id: kl_gastezimmer
+  type: timeline
+  at:
+  - 12
+  - 44.60000000000003
+  size:
+  - 42
+  - 0.75
+  label: Guest room
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_kl_gastezimmer
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_gastezimmer
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_gastezimmer
+      above: 0
+- id: kl_pool_fenster_links
+  type: timeline
+  at:
+  - 12
+  - 45.70000000000003
+  size:
+  - 42
+  - 0.75
+  label: Pool window left
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_kl_pool_links
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_pool_fenster_links
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_pool_fenster_links
+      above: 0
+- id: kl_pool_fenster_rechts
+  type: timeline
+  at:
+  - 12
+  - 46.80000000000003
+  size:
+  - 42
+  - 0.75
+  label: Pool window right
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_kl_pool_rechts
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_pool_fenster_rechts
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_pool_fenster_rechts
+      above: 0
+- id: kl_pool_tur_links
+  type: timeline
+  at:
+  - 12
+  - 47.900000000000034
+  size:
+  - 42
+  - 0.75
+  label: Pool door left
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_pool_tur_links
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_pool_tur_links
+      above: 0
+- id: kl_pool_tur_rechts
+  type: timeline
+  at:
+  - 12
+  - 49.000000000000036
+  size:
+  - 42
+  - 0.75
+  label: Pool door right
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_pool_tur_rechts
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_pool_tur_rechts
+      above: 0
+- id: kl_saunabad
+  type: timeline
+  at:
+  - 12
+  - 50.10000000000004
+  size:
+  - 42
+  - 0.75
+  label: Sauna bath
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_saunabad
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_saunabad
+      above: 0
+- id: kl_vorratskeller
+  type: timeline
+  at:
+  - 12
+  - 51.20000000000004
+  size:
+  - 42
+  - 0.75
+  label: Pantry
+  axis: false
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when: false
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_vorratskeller
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_vorratskeller
+      above: 0
+- id: kl_waschkuche
+  type: timeline
+  at:
+  - 12
+  - 52.30000000000004
+  size:
+  - 42
+  - 0.75
+  label: Laundry
+  axis: true
+  off_label: closed
+  states:
+  - label: Window open
+    color: cold
+    when:
+      any:
+      - binary_sensor.hmip_fenster_kl_waschkuche
+  - label: ≥ 50 %
+    color: hot
+    when:
+      entity: sensor.hmip_hzk_kl_waschkuche
+      above: 49
+  - label: open
+    color: warm
+    when:
+      entity: sensor.hmip_hzk_kl_waschkuche
+      above: 0

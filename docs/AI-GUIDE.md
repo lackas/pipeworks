@@ -1,10 +1,9 @@
 # Pipeworks: guide for AI agents
 
-This guide is written for you, the AI agent. A user has handed it to you so you can write a
-YAML config for `custom:pipeworks-card`, a Home Assistant card that draws a plant
-schematic (heat pump, tanks, well, pumps, valves, PV, battery, grid, wallbox, zones) from
-components placed on a grid, connected by pipes, and bound to entities. You never write SVG,
-HTML or JavaScript. The card draws everything; you only place and bind.
+You are writing a YAML config for `custom:pipeworks-card`, a Home Assistant card that draws a
+plant schematic (heat pump, tanks, well, pumps, valves, PV, battery, grid, wallbox, zones) from
+components on a grid, connected by pipes and bound to entities. You never write SVG, HTML or
+JavaScript; you only place and bind.
 
 ## Config skeleton
 
@@ -74,7 +73,6 @@ component next to them when they need a label.
 | `battery` | 4 x 6 | sides | `level` (state of charge in %) fills the cell and is printed inside; `charging` (condition) shows a bolt |
 | `heat_pump_unit` | 5 x 6 | sides | heat pump as a consumer symbol for energy diagrams (fan spins and heat waves glow with `running`); the big `heat_pump` box is for hydraulic diagrams |
 | `wallbox` | 4 x 6 | sides | EV charger; `connected` (condition) draws the car next to it, give the wallbox `size: [9, 6]` then |
-
 | `gauge` | 4 x 4.8 | – | round dial with needle: `value` (value spec), `min`, `max`, `label`, `ticks` |
 | `sun` | 12 x 5 | – | day arc with the sun at its current position, sunrise, sunset and elevation from `sun.sun` (or `entity`) |
 | `ranking` | 12 x 5.5 | – | the top `count` (default 3) of `entities` (or `match`) by current value, above `min`; `names: {entity: label}`, value keys such as `unit`, `decimals`, `scale` apply to all rows. For "biggest consumers right now" list the individual plugs, not totals |
@@ -87,7 +85,7 @@ component next to them when they need a label.
 
 `pv`, `grid`, `house`, `battery` and `wallbox` share one layout (about 6 units high with title and main): `title` above the symbol, `main`
 (a value spec) below it, `sub` (a second, small value spec) under that. Use these instead of a
-`box` for sources and loads in energy diagrams; they look far better than a box with one number.
+`box` for sources and loads in energy diagrams.
 
 Boxes, heat pumps and wells take `values:`, a list of value specs with a `label`; add
 `small: true` for minor rows. `main` uses a large font (about 0.9 units per character), so keep it
@@ -246,16 +244,6 @@ using `window.Pipeworks.registerTheme` and `registerComponent`, not YAML. A them
 - supply pipes on the upper port row (offset 4), returns on the lower (offset -2)
 - footer divider at y 29.6, footer values at y 31.2
 
-## Good layouts
-
-- Size the canvas to the content and fill it: a sparse 55 x 33 canvas with four items looks
-  empty, use `[40, 24]` or smaller and larger symbols instead.
-- Put each value next to the thing it describes: flow and return temperatures beside their
-  pipes, a pump's speed beside the pump, battery power under the battery (as its `main`).
-- Main flow left to right, supply on top, returns below; consumers stacked in a column at the
-  right, all the same width, evenly spaced.
-- Header row for plant-wide values (outdoor temperature, mode), footer for daily totals.
-
 ## Complete example
 
 ```yaml
@@ -307,9 +295,10 @@ this wherever you can.
 
 ## Design rules: compute positions, do not eyeball them
 
-A diagram looks calm when positions follow a few numbers. Decide those numbers first, then derive
-every coordinate from them, so the user never has to nudge things by half a unit.
+Decide a few numbers first (columns, gaps) and derive every coordinate from them.
 
+- **Canvas.** Size it to the content: four items on 55 x 33 look lost, use `[40, 24]` or smaller.
+- **Flow.** Left to right, supply on top, returns below, consumers stacked in a column at the right.
 - **Columns.** Pick the x positions of the columns (source, generator, storage, distribution,
   consumers) and reuse them. Everything in a column shares its left edge and its width.
 - **Rows and gaps.** Use one gap everywhere: 1 unit between stacked boxes, 2 units between
@@ -320,8 +309,9 @@ every coordinate from them, so the user never has to nudge things by half a unit
   An inline symbol under it (the diverter valve) takes the same centre x.
 - **Pipes straight.** Give connected ports the same y (or x). Choose the offsets so they match:
   a buffer at y 9.6 connects to a heat pump `flow` at y 14 with `left:4.4`.
-- **Values beside what they describe**, a fixed distance from the pipe: label baseline 0.7
-  units above a horizontal pipe, or stacked (`stacked: true`) when the text is wider than the gap.
+- **Values beside what they describe**: flow and return temperatures beside their pipes, a
+  pump's speed beside the pump, battery power as the battery's `main`. Label baseline 0.7 units
+  above a horizontal pipe, or `stacked: true` when the text is wider than the gap.
 - **Header and footer rows.** Plant-wide values in one header row (y 1.6), totals in one footer
   row; spread their x positions evenly over the width.
 - **Adding to a finished diagram.** Before placing a new component, list the edges already in
@@ -336,16 +326,12 @@ every coordinate from them, so the user never has to nudge things by half a unit
   example `text "Kreise offen" in og runs 0.4 units outside the box (widen to 9.7 or shorten it)`.
   Ask the user to paste that list back, fix exactly those lines, and remove `debug` at the end.
 
-## Pitfalls seen in practice
-
-Each of these happened while building the example plants or in agent test runs. The fix is the
-habit in the second half of each line.
+## Common mistakes
 
 - A key written twice in one component. YAML keeps only the last one without a warning, so a
   second `ports:` line silently drops the first. Put all overrides into one `ports: {...}`.
-- Ports drift when a size changes. A heat pump grown by one unit moves `return` (`right:-2`) down
-  and leaves the pipe to the buffer crooked. After any size change, recompute every port that
-  counts from the far end and move the connected component or offset with it.
+- Ports drift when a size changes: ports counted from the far end (`right:-2`) move with the
+  size. Recompute them after any size change.
 - One long manifold pipe animates in one direction only. A supply line drawn from top to bottom
   shows the flow running down even into the upper floor. Start the manifold at the junction where
   the supply arrives and draw one pipe up and one pipe down from there.
@@ -355,8 +341,8 @@ habit in the second half of each line.
 - Text longer than the space. German "VL 25,2 °C" fits where English "Flow 25.2 °C" runs into
   the heat pump. Estimate about 0.4 units per character for values and labels and 0.9 for `main`;
   when it does not fit, use `stacked: true` or a shorter label. Recheck after translating.
-- Components touching or overlapping. Two tanks placed side by side overlapped by half a unit.
-  List every component's box (`at` to `at + size`) and check pairs that share rows or columns.
+- Components touching or overlapping. List every component's box (`at` to `at + size`) and check
+  pairs that share rows or columns.
 - Globs that catch too much or too little. `binary_sensor.*fenster_og_*` also matches the
   `_battery` sensors, and some windows on the same floor are named differently. When names are
   irregular, use an explicit `entities:` list taken from the friendly names and areas.
@@ -390,7 +376,7 @@ points at the tank is the kind of error that only shows up this way.
   port's absolute position (component `at` plus offset) and make connected ports line up
 - no empty boxes, no raw "on"/"off", bidirectional power flows animate both ways
 - every consumer has a supply and a return branch, manifolds split at the junction
-- text fits after translation, nothing overlaps, sizes changed late have their ports rechecked
+- text fits after translation; ports rechecked after size changes
 
 If you have the repository, `examples/` holds larger real configs: a ground-water heat pump with
 three floors, PV with battery, water and laundry room, and the same heat pump in steampunk with
