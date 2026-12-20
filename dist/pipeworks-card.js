@@ -79,9 +79,10 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 .error { fill: #ff5a3c; font-size: 14px; }
 ha-card.pw-has-sticky { overflow: clip; }
 ha-card { position: relative; }
-.pw-switch { position: absolute; top: 6px; left: 6px; z-index: 3; font: 11px/1 var(--pw-font); padding: 4px 8px; border-radius: 10px;
-  color: var(--pw-text); background: var(--pw-panel); border: 1px solid var(--pw-frame); opacity: .55; cursor: pointer; white-space: nowrap; }
-.pw-switch:hover { opacity: 1; }
+.pw-switches { position: absolute; top: 6px; left: 6px; z-index: 3; display: flex; gap: 4px; }
+.pw-switch, .pw-mode { font: 11px/1 var(--pw-font); padding: 4px 8px; border-radius: 10px; color: var(--pw-text);
+  background: var(--pw-panel); border: 1px solid var(--pw-frame); opacity: .55; cursor: pointer; white-space: nowrap; }
+.pw-switch:hover, .pw-mode:hover { opacity: 1; }
 .pw-sticky { position: sticky; top: var(--header-height, 56px); z-index: 2; background: var(--pw-bg); border-bottom: 1px solid var(--pw-divider); }
 `;
 
@@ -1012,7 +1013,7 @@ class PipeworksCard extends HTMLElement {
 
   setConfig(config) {
     validate(config);
-    if (config !== this._userConfig) this._switched = null;
+    if (config !== this._userConfig) this._switched = this._modeSwitched = null;
     this._userConfig = config;
     // theme_switcher only changes what is shown, the saved config keeps its theme
     if (this._switched) config = { ...config, theme: this._switched };
@@ -1084,7 +1085,8 @@ class PipeworksCard extends HTMLElement {
     // scrolling; the main SVG then starts below it
     const sh = cfg.sticky_header ? P(cfg.sticky_header + mg.top) : 0;
     const head = sh ? `<svg class="pw-sticky" viewBox="0 0 ${P(OW)} ${sh}" xmlns="http://www.w3.org/2000/svg">${body}</svg>` : "";
-    const sw = cfg.theme_switcher ? `<button class="pw-switch" title="Next theme">◐ ${esc(cfg.theme || "industrial")}</button>` : "";
+    const sw = cfg.theme_switcher ? `<div class="pw-switches"><button class="pw-switch" title="Next theme">${esc(cfg.theme || "industrial")}</button>` +
+      `<button class="pw-mode" title="Light or dark"></button></div>` : "";
     root.innerHTML = `<style>${this._theme.css}</style><ha-card${sh ? ' class="pw-has-sticky"' : ""}>${sw}${head}<svg class="pw-main" viewBox="0 ${sh} ${P(OW)} ${P(OH) - sh}"${cfg.max_height ? ` style="max-height: ${cfg.max_height}"` : ""} xmlns="http://www.w3.org/2000/svg">${body}</svg></ha-card>`;
     this._svg = root.querySelector("svg.pw-main");
     this._els = {};
@@ -1094,6 +1096,10 @@ class PipeworksCard extends HTMLElement {
     if (!this._clickBound) {
       this._clickBound = true;
       root.addEventListener("click", (ev) => {
+        if (ev.target.closest(".pw-mode")) {
+          this._modeSwitched = this.getAttribute("mode") === "dark" ? "light" : "dark";
+          return this._applyMode();
+        }
         if (ev.target.closest(".pw-switch")) {
           const cur = SWITCH_THEMES.indexOf(this._config.theme || "industrial");
           this._switched = SWITCH_THEMES[(cur + 1) % SWITCH_THEMES.length];
@@ -1122,10 +1128,13 @@ class PipeworksCard extends HTMLElement {
 
   // mode: auto follows HA (hass.themes.darkMode, which also resolves HA's own "auto"), or forced
   _applyMode() {
-    const forced = this._config?.mode;
+    // The light/dark button of theme_switcher overrides the config for this view only
+    const forced = this._modeSwitched || this._config?.mode;
     const dark = forced === "light" ? false : forced === "dark" ? true : this._hass?.themes?.darkMode ?? true;
     const mode = dark ? "dark" : "light";
     if (this.getAttribute("mode") !== mode) this.setAttribute("mode", mode);
+    const btn = this.shadowRoot?.querySelector(".pw-mode");
+    if (btn) btn.textContent = dark ? "☾" : "☀";
   }
 
   // debug: true draws the grid, outlines overlapping components and text running out of its box,

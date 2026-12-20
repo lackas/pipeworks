@@ -227,8 +227,9 @@ first use. In starship the card title sits in
 the top frame bar, so keep it short (one or two words). In blueprint it sits in the title block
 in the bottom margin.
 `mode: auto` (default) follows Home Assistant's dark mode, `mode: light` or `mode: dark` forces one.
-`theme_switcher: true` shows a small button in the top left corner that cycles through the built-in
-themes, for demos; the saved config keeps its theme.
+`theme_switcher: true` shows two small buttons in the top left corner, one cycles through the
+built-in themes, the other switches between light and dark, for demos; the saved config keeps its
+theme and mode.
 
 Colours and sizes are CSS variables and can be changed per card. Flat keys apply to both modes,
 `light:` and `dark:` hold per-mode values:
