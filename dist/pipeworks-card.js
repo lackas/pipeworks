@@ -139,7 +139,11 @@ const THEMES = {
 :host(:not([mode="light"])) .title { filter: drop-shadow(0 0 4px var(--pw-title)); }
 :host(:not([mode="light"])) .big, :host(:not([mode="light"])) .mid { filter: drop-shadow(0 0 6px var(--pw-frame)); }
 .t-heat_pump.on > .frame { animation: neon-pulse 2.4s ease-in-out infinite alternate; }
-.t-tank.on > .frame, .t-box.on > .frame { animation: neon-pulse-half 2.4s ease-in-out infinite alternate; }
+.t-tank.on > .frame, .t-box.on > .frame { animation: neon-pulse-half 2.9s ease-in-out infinite alternate; }
+/* Own rhythm per component, so the pulses drift apart instead of beating together */
+.comp:nth-child(2n).on > .frame { animation-duration: 3.4s; animation-delay: -.7s; }
+.comp:nth-child(3n).on > .frame { animation-duration: 2.6s; animation-delay: -1.3s; }
+.comp:nth-child(5n).on > .frame { animation-duration: 3.9s; animation-delay: -2.1s; }
 @keyframes neon-pulse {
   from { filter: drop-shadow(0 0 calc(2px * var(--pw-glow)) var(--pw-active)); }
   to { filter: drop-shadow(0 0 calc(9px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(20px * var(--pw-glow)) var(--pw-active)); }
