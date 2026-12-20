@@ -65,6 +65,9 @@ an agent that got only the guide, a short description and an entity list
 
 ## Install
 
+Pipeworks is young. Until version 1.0 the config format can still change; such changes are named
+in the release notes, together with what to adjust.
+
 From the Marketplace: add `https://github.com/lackas/pipeworks` as a custom repository of type
 Dashboard, then install Pipeworks.
 
