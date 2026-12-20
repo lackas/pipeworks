@@ -105,6 +105,8 @@ SVG, so a config pasted from elsewhere stays data.
 
 `tools/render.py <config> <out.png>` renders a config with live data in headless Chrome
 (`--states file.csv` for made-up data). `tools/render_gallery.sh` renders `docs/gallery`.
+`tools/check_geometry.py` compares component positions and pipe paths of all example configs
+with `tests/geometry/`, so a change that would move existing diagrams shows up before release.
 
 ## License
 
