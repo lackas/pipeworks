@@ -6,7 +6,8 @@
 const VERSION = "0.17.0";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
-// Themes shipped as separate files next to this one, loaded on first use
+// Themes shipped as separate files next to this one, loaded on first use with the card's own
+// cache key (the resource's ?v=), so a redeploy also reaches the themes
 const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js" };
 const BASE_URL = import.meta.url;
 const ON_STATES = new Set(["on", "true", "open", "home", "heat", "heating", "charging", "running", "active"]);
@@ -1000,7 +1001,7 @@ class PipeworksCard extends HTMLElement {
     };
     window.addEventListener("pipeworks-theme", this._themeListener);
     if (bundled) {
-      import(new URL(`${bundled}?v=${VERSION}`, BASE_URL).href).catch((e) => {
+      import(new URL(`${bundled}${new URL(BASE_URL).search || `?v=${VERSION}`}`, BASE_URL).href).catch((e) => {
         root.innerHTML = `<ha-card style="padding:16px">Theme "${esc(name)}" failed to load: ${esc(e.message)}</ha-card>`;
       });
     }
