@@ -1,0 +1,108 @@
+# Water and laundry room: a well pump supplies the washing machine, mains water runs through a
+# softener into the house, the laundry room climate is compared with outdoor air, with exhaust fan,
+# dryer and dehumidifier. Shows the kit beyond heating: water and air, status from power plugs.
+type: custom:pipeworks-card
+title: WATER + LAUNDRY
+size: [45.5, 26.6]
+max_height: calc(100vh - 120px)   # fit the screen height in a panel view
+components:
+  # Grey water from the well for the washing machine
+  - id: well
+    type: well
+    at: [1, 3]
+    size: [6, 14]
+    title: WELL
+    medium: water
+    return: false
+    running: { entity: sensor.steckdose_s1_power, above: 20 }
+    values:
+      - { label: Pump, entity: sensor.steckdose_s1_power, decimals: 0 }
+      - { label: Today, entity: sensor.steckdose_s1_summation_delivered, change: today, decimals: 2, unit: kWh }
+  - id: washer
+    type: box
+    at: [10.5, 3]
+    size: [10, 5]
+    title: WASHING MACHINE
+    running: { entity: sensor.fritz_dect_200_5_power, above: 10 }
+    values:
+      - { label: Power, entity: sensor.fritz_dect_200_5_power, decimals: 0 }
+      - { label: Running for, duration: { entity: sensor.fritz_dect_200_5_power, above: 10 }, else: "off" }
+  - id: dryer
+    type: box
+    at: [10.5, 9.5]
+    size: [10, 5]
+    title: DRYER
+    running: { entity: sensor.steckdose_s3_trockner_power, above: 20 }
+    values:
+      - { label: Power, entity: sensor.steckdose_s3_trockner_power, decimals: 0 }
+      - { label: Running for, duration: { entity: sensor.steckdose_s3_trockner_power, above: 20 }, else: "off" }
+
+  # Room climate and exhaust to the outside
+  - id: laundry
+    type: box
+    at: [22.5, 3]
+    size: [10, 11.2]
+    title: LAUNDRY ROOM
+    warn: binary_sensor.hmip_water_sensor
+    values:
+      - { label: Temperature, entity: sensor.hmip_thermostat_kl_waschkuche_temperature }
+      - { label: Humidity, entity: sensor.thermo_02_wkkl_humidity, decimals: 0 }
+      - label: Absolute
+        entity: sensor.hmip_thermostat_kl_waschkuche_absolute_humidity
+        scale: 0.001
+        unit: g/m³
+        decimals: 1
+      - { label: Window, entity: binary_sensor.hmip_fenster_kl_waschkuche, map: { "on": open, "off": closed } }
+      - { label: Airing helps, entity: binary_sensor.lueften_lohnt_waschkueche, map: { "on": "yes", "off": "no" } }
+      - { label: Leak sensor, entity: binary_sensor.hmip_water_sensor, map: { "on": WET, "off": dry } }
+  - { id: fan, type: fan, at: [34, 5.5], running: switch.kellerluefter_waschkueche }
+  - id: outdoor
+    type: box
+    at: [35.5, 3]
+    size: [9, 6.2]
+    title: OUTDOOR
+    values:
+      - { label: Temp., entity: sensor.gw2000a_outdoor_temperature }
+      - { label: Humidity, entity: sensor.gw2000a_humidity, decimals: 0 }
+      - { label: Absolute, entity: sensor.aussen_absolute_feuchte, decimals: 1 }
+  - id: dehumidifier
+    type: box
+    at: [35.5, 11]
+    size: [9, 5.5]
+    title: DEHUMIDIFIER
+    running: { entity: sensor.luftentfeuchter_stromverbrauch, above: 20 }
+    values:
+      - { label: Status, entity: sensor.luftentfeuchter_stromverbrauch, decimals: 0, map: { unavailable: Paused } }
+      - { label: Target, entity: number.luftentfeuchter_waschkuche_target_humidity, decimals: 0, map: { unavailable: "–" } }
+
+  # Drinking water through the softener into the house
+  - { id: mains, type: text, at: [1.2, 23.3], style: label, text: Mains water }
+  - { id: main_valve, type: valve, at: [6.5, 21.8] }
+  - id: softener
+    type: box
+    at: [9, 17.8]
+    size: [11, 8]
+    title: SOFTENER
+    running: { entity: sensor.bwt_perla_current_flow, above: 0 }
+    values:
+      - { label: Hardness in, entity: sensor.bwt_perla_hardness_in, unit: °dH }
+      - { label: Hardness out, entity: sensor.bwt_perla_hardness_out, unit: °dH }
+      - { label: Today, entity: sensor.bwt_perla_day_output, decimals: 0, unit: L }
+      - { label: Month, entity: sensor.bwt_perla_month_output, decimals: 0, unit: L }
+  - id: house
+    type: house
+    at: [22.5, 18.1]
+    title: HOUSE
+    running: { entity: sensor.bwt_perla_current_flow, above: 0 }
+    main: { entity: sensor.bwt_perla_current_flow, scale: 16.667, unit: L/min, decimals: 1 }
+
+pipes:
+  - from: well.supply
+    to: washer.left:2.5
+    medium: water
+    flow: { all: [{ entity: sensor.steckdose_s1_power, above: 20 }, { entity: sensor.fritz_dect_200_5_power, above: 10 }] }
+  - { from: laundry.right:2.5, to: fan.left, medium: air, flow: switch.kellerluefter_waschkueche }
+  - { from: fan.right, to: outdoor.left:2.5, medium: air, flow: switch.kellerluefter_waschkueche }
+  - { from: [1, 21.8], to: main_valve.left, medium: water, flow: { entity: sensor.bwt_perla_current_flow, above: 0 } }
+  - { from: main_valve.right, to: softener.left:4, medium: water, flow: { entity: sensor.bwt_perla_current_flow, above: 0 } }
+  - { from: softener.right:4, to: house.left, medium: water, flow: { entity: sensor.bwt_perla_current_flow, above: 0 } }

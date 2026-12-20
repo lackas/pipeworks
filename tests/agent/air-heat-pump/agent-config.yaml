@@ -1,0 +1,133 @@
+type: custom:pipeworks-card
+title: HEATING
+size: [58, 41]
+components:
+  - { id: div_top, type: divider, at: [1, 2.3], size: [56, 0] }
+  - { id: outdoor, type: value, at: [25, 1.6], label: Outdoor, value: sensor.heatpump_outdoor_temperature }
+  - id: mode
+    type: value
+    at: [35, 1.6]
+    label: Mode
+    value: { entity: sensor.heatpump_operating_mode, map: { heating: Heating, "off": "Off" } }
+  - { id: starts, type: value, at: [45, 1.6], label: Starts today, value: { entity: sensor.heatpump_compressor_starts, change: today, unit: "", decimals: 0 } }
+
+  - id: hp
+    type: heat_pump
+    at: [2, 16]
+    title: HEAT PUMP
+    running: binary_sensor.heatpump_compressor
+    main: { label: Heat, entity: sensor.heatpump_heat_output, scale: 0.001, unit: kW, decimals: 1 }
+    values:
+      - { label: Power, entity: sensor.heatpump_power_consumption, decimals: 0 }
+      - { label: COP, entity: sensor.heatpump_cop }
+      - { label: Flow, entity: sensor.heatpump_flow_temperature }
+      - { label: Return, entity: sensor.heatpump_return_temperature }
+  - { id: dhw_valve, type: valve3, at: [17, 20], running: binary_sensor.heatpump_dhw_valve }
+  - { id: dhw_label, type: text, at: [15.3, 22.6], text: DHW, style: small }
+
+  - id: buffer
+    type: tank
+    at: [22, 17]
+    size: [6, 14]
+    title: BUFFER
+    running: binary_sensor.heatpump_compressor
+    temperature: sensor.buffer_tank_temperature
+    main: sensor.buffer_tank_temperature
+    sub: { entity: sensor.buffer_tank_temperature, trend: 1h }
+
+  - id: dhw
+    type: tank
+    at: [20, 4]
+    size: [6, 11]
+    title: HOT WATER
+    temperature_top: sensor.dhw_tank_temperature_top
+    temperature_bottom: sensor.dhw_tank_temperature_bottom
+    main: sensor.dhw_tank_temperature_top
+    sub: sensor.dhw_tank_temperature_bottom
+    running: binary_sensor.heatpump_dhw_valve
+
+  - { id: solar_pump, type: pump, at: [31, 11], running: binary_sensor.solar_circuit_pump }
+  - id: solar
+    type: box
+    at: [36, 6]
+    size: [9, 9]
+    title: SOLAR
+    running: binary_sensor.solar_circuit_pump
+    values:
+      - { label: Collector, entity: sensor.solar_collector_temperature }
+
+  - id: boiler
+    type: box
+    at: [20, 33]
+    size: [10, 6.5]
+    title: GAS BOILER
+    running: binary_sensor.gas_boiler_flame
+    values:
+      - { label: Flame, entity: binary_sensor.gas_boiler_flame, map: { "on": Burning, "off": "Off" } }
+      - { label: Flow, entity: sensor.gas_boiler_flow_temperature }
+      - { label: Modul., entity: sensor.gas_boiler_modulation }
+
+  - { id: ufh_pump, type: pump, at: [33, 20], running: switch.ufh_circuit_pump }
+  - { id: ufh_mix, type: valve, at: [40, 20], running: switch.ufh_circuit_pump }
+  - { id: ufh_ret_j, type: junction, at: [40, 22] }
+  - { id: ufh_t, type: value, at: [34.8, 19.2], label: UFH, value: sensor.ufh_flow_temperature }
+  - { id: mix_pos, type: value, at: [38.3, 17.9], label: Mix, value: sensor.ufh_mixing_valve_position }
+  - id: ufh
+    type: box
+    at: [47, 12]
+    size: [9, 12]
+    title: GROUND FLOOR
+    running: switch.ufh_circuit_pump
+    values:
+      - { label: Living, entity: sensor.living_room_temperature }
+      - { label: Kitchen, entity: sensor.kitchen_temperature }
+
+  - { id: rad_pump, type: pump, at: [33, 27], running: switch.radiator_circuit_pump }
+  - { id: rad_t, type: value, at: [34.8, 26.2], label: Rad, value: sensor.radiator_flow_temperature }
+  - id: rad
+    type: box
+    at: [47, 25]
+    size: [9, 6]
+    title: UPSTAIRS
+    running: switch.radiator_circuit_pump
+    values:
+      - { label: Bedroom, entity: sensor.bedroom_temperature }
+      - { label: Bath, entity: sensor.bathroom_upstairs_temperature }
+  - { id: ret_j, type: junction, at: [18.5, 31] }
+
+pipes:
+  - { from: hp.flow, to: dhw_valve.left, medium: hot, flow: binary_sensor.heatpump_compressor }
+  - from: dhw_valve.right
+    to: buffer.in
+    medium: hot
+    flow: { all: [binary_sensor.heatpump_compressor, { not: binary_sensor.heatpump_dhw_valve }] }
+  - from: dhw_valve.top
+    to: dhw.left:3
+    via: [[17, 7]]
+    medium: hot
+    flow: { all: [binary_sensor.heatpump_compressor, binary_sensor.heatpump_dhw_valve] }
+  - { from: buffer.out, to: ret_j.right, medium: cold, flow: binary_sensor.heatpump_compressor }
+  - { from: ret_j.left, to: hp.return, medium: cold, flow: binary_sensor.heatpump_compressor }
+  - from: dhw.left:-2
+    to: ret_j.top
+    via: [[18.5, 13]]
+    medium: cold
+    flow: { all: [binary_sensor.heatpump_compressor, binary_sensor.heatpump_dhw_valve] }
+
+  - { from: boiler.top:3, to: buffer.bottom:1, medium: hot, flow: binary_sensor.gas_boiler_flame }
+  - { from: buffer.bottom:4, to: boiler.top:6, medium: cold, flow: binary_sensor.gas_boiler_flame }
+
+  - { from: solar.left:5, to: solar_pump.right, medium: hot, flow: binary_sensor.solar_circuit_pump }
+  - { from: solar_pump.left, to: dhw.right:-4, medium: hot, flow: binary_sensor.solar_circuit_pump }
+  - { from: dhw.right:-2, to: solar.left:-2, medium: cold, flow: binary_sensor.solar_circuit_pump }
+
+  - { from: buffer.right:3, to: ufh_pump.left, medium: warm, flow: switch.ufh_circuit_pump }
+  - { from: ufh_pump.right, to: ufh_mix.left, medium: warm, flow: switch.ufh_circuit_pump }
+  - { from: ufh_mix.right, to: ufh.left:8, medium: warm, flow: switch.ufh_circuit_pump }
+  - { from: ufh.left:10, to: ufh_ret_j.right, medium: cold, flow: switch.ufh_circuit_pump }
+  - { from: ufh_ret_j.left, to: buffer.right:5, medium: cold, flow: switch.ufh_circuit_pump }
+  - { from: ufh_ret_j.top, to: ufh_mix.bottom, medium: cold, flow: switch.ufh_circuit_pump }
+
+  - { from: buffer.right:10, to: rad_pump.left, medium: warm, flow: switch.radiator_circuit_pump }
+  - { from: rad_pump.right, to: rad.left:2, medium: warm, flow: switch.radiator_circuit_pump }
+  - { from: rad.left:-2, to: buffer.right:-2, medium: cold, flow: switch.radiator_circuit_pump }

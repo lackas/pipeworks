@@ -1,0 +1,185 @@
+# PV with battery, grid, house, heat pump and wallbox, plus sun, today's totals, the biggest consumers,
+# a PV forecast and charts for the electricity price and PV power. Entities from gridX, HELIOS, EPEX Spot.
+type: custom:pipeworks-card
+title: ENERGY
+size: [57, 34]
+max_height: calc(100vh - 120px)   # fit the screen height in a panel view
+components:
+  # Energy flow now
+  - id: pv
+    type: pv
+    at: [16.5, 2.5]
+    title: PV
+    running: { entity: sensor.gridx_photovoltaic, above: 50 }
+    main: { entity: sensor.gridx_photovoltaic, scale: 0.001, unit: kW, decimals: 2 }
+  - id: grid
+    type: grid
+    at: [2, 8.9]
+    title: GRID
+    main: { entity: sensor.gridx_grid, scale: 0.001, unit: kW, decimals: 2, abs: true }
+    sub:
+      entity: sensor.gridx_grid
+      when: { entity: sensor.gridx_grid, below: 0 }
+      text: Export
+      else: Import
+  - { id: node, type: junction, at: [19.5, 12] }
+  - id: battery
+    type: battery
+    at: [17.5, 14.5]
+    title: BATTERY
+    level: sensor.gridx_battery_state_of_charge
+    charging: { entity: sensor.gridx_battery_charging_power, above: 50 }
+    main: { entity: sensor.gridx_battery_power, scale: 0.001, unit: kW, decimals: 2, abs: true }
+  - { id: bus, type: junction, at: [27, 12] }
+  - id: house
+    type: house
+    at: [32, 2.5]
+    title: HOUSE
+    running: { entity: sensor.gridx_consumption, above: 50 }
+    main: { entity: sensor.gridx_consumption, scale: 0.001, unit: kW, decimals: 2 }
+  - id: hp
+    type: heat_pump_unit
+    at: [32.5, 9]
+    title: HEAT PUMP
+    running: { entity: sensor.gridx_heat_pump, above: 50 }
+    main: { entity: sensor.gridx_heat_pump, scale: 0.001, unit: kW, decimals: 2 }
+  - id: wallbox
+    type: wallbox
+    at: [30.5, 15.5]
+    size: [9, 6]
+    title: WALLBOX
+    # Car plugged in: the charger's OCPP status is no longer "Available"
+    connected: { not: { entity: sensor.amtron_status_connector, state: [Available, Unavailable, Faulted, unknown, unavailable] } }
+    running: { entity: sensor.gridx_ev_charger_power, above: 50 }
+    main: { entity: sensor.gridx_ev_charger_power, scale: 0.001, unit: kW, decimals: 2 }
+    sub: { entity: sensor.ev_battery_level, decimals: 0, prefix: "Car " }
+  - { id: autarky, type: value, at: [1.2, 22.8], label: Self-sufficiency, value: { entity: sensor.gridx_self_sufficiency_rate, decimals: 0 } }
+  - { id: self_use, type: value, at: [14, 22.8], label: Self-consumption, value: { entity: sensor.gridx_self_consumption_rate, decimals: 0 } }
+
+  # Right column: sun, today's totals, biggest consumers, forecast
+  - { id: sun, type: sun, at: [41.5, 1], size: [14.5, 5.6], title: SUN }
+  - id: today
+    type: box
+    at: [41.5, 7.3]
+    size: [14.5, 9.3]
+    title: TODAY
+    values:
+      - { label: PV, entity: sensor.gridx_photovoltaic_energy, change: today, decimals: 1, unit: kWh }
+      - { label: Consumption, entity: sensor.gridx_total_consumption_energy, change: today, decimals: 1, unit: kWh }
+      - { label: Grid import, entity: sensor.gridx_grid_import_energy, change: today, decimals: 1, unit: kWh }
+      - { label: Grid export, entity: sensor.gridx_grid_export_energy, change: today, decimals: 1, unit: kWh }
+      - { label: Battery charged, entity: sensor.gridx_battery_charge_energy, change: today, decimals: 1, unit: kWh }
+  - id: consumers
+    type: ranking
+    at: [41.5, 17.3]
+    size: [14.5, 6.4]
+    title: BIGGEST CONSUMERS
+    count: 3
+    min: 5
+    decimals: 0
+    unit: W
+    # Individual smart plugs and the wallbox; heat pump and battery are left out
+    entities:
+      - sensor.fritz_dect_200_5_power
+      - sensor.steckdose_s3_trockner_power
+      - sensor.sonoff_plug_1_power
+      - sensor.steckdose_s2_power
+      - sensor.s6_kuhlschrank_kl_power
+      - sensor.s7_gefrierschrank_power
+      - sensor.s21_weinkuhlschrank_power
+      - sensor.s14_airfryer_power
+      - sensor.s19_thermomix_power
+      - sensor.s20_blanco_og_power
+      - sensor.sonoff_plug_2_power
+      - sensor.eg_wohnzimmer_s24_weihnachtsbaum_power
+      - sensor.s10_arbeitsplatz_power
+      - sensor.sonoff_s60zbtpf_power_2
+      - sensor.sonoff_s60zbtpf_power_3
+      - sensor.s11_wlan_power
+      - sensor.shelly_power_strip_output_0_power
+      - sensor.shelly_power_strip_output_1_power
+      - sensor.shelly_power_strip_output_2_power
+      - sensor.shelly_power_strip_output_3_power
+      - sensor.steckdose_s1_power
+      - sensor.sonoff_s60zbtpf_power
+      - sensor.luftentfeuchter_stromverbrauch
+      - sensor.gridx_ev_charger_power
+    names:
+      sensor.fritz_dect_200_5_power: Washing machine
+      sensor.steckdose_s3_trockner_power: Dryer
+      sensor.sonoff_plug_1_power: Dishwasher
+      sensor.steckdose_s2_power: Coffee machine
+      sensor.s6_kuhlschrank_kl_power: Fridge
+      sensor.s7_gefrierschrank_power: Freezer
+      sensor.s21_weinkuhlschrank_power: Wine fridge
+      sensor.s14_airfryer_power: Airfryer
+      sensor.s19_thermomix_power: Thermomix
+      sensor.s20_blanco_og_power: Tap upstairs
+      sensor.sonoff_plug_2_power: Tap downstairs
+      sensor.eg_wohnzimmer_s24_weihnachtsbaum_power: Christmas tree
+      sensor.s10_arbeitsplatz_power: Desk 1
+      sensor.sonoff_s60zbtpf_power_2: Desk 2
+      sensor.sonoff_s60zbtpf_power_3: Gaming PC
+      sensor.s11_wlan_power: WLAN
+      sensor.shelly_power_strip_output_0_power: Living room AV
+      sensor.shelly_power_strip_output_1_power: Home Assistant
+      sensor.shelly_power_strip_output_2_power: PlayStation
+      sensor.shelly_power_strip_output_3_power: TV
+      sensor.steckdose_s1_power: Grey water pump
+      sensor.sonoff_s60zbtpf_power: Softener
+      sensor.luftentfeuchter_stromverbrauch: Dehumidifier
+      sensor.gridx_ev_charger_power: Wallbox
+  - id: forecast
+    type: box
+    at: [41.5, 24.4]
+    size: [14.5, 8.1]
+    title: PV FORECAST
+    values:
+      - { label: Rest of today, entity: sensor.helios_forecast_energy_today_remaining, decimals: 1 }
+      - { label: Tomorrow, entity: sensor.helios_forecast_energy_day_1, decimals: 1 }
+      - { label: Day after, entity: sensor.helios_forecast_energy_day_2, decimals: 1 }
+      - { label: Accuracy, entity: sensor.helios_forecast_forecast_reliability, decimals: 0 }
+
+  # Bottom: electricity price and PV curve
+  - id: price
+    type: chart
+    at: [1, 24.4]
+    size: [19.5, 8.1]
+    title: ELECTRICITY PRICE
+    range: [-6, 30]
+    unit: ct
+    decimals: 0
+    series:
+      - { entity: sensor.epex_spot_data_total_price, attribute: data, x: start_time, y: price_per_kwh, scale: 100, style: bars, color: warm }
+  - id: pv_curve
+    type: chart
+    at: [21.5, 24.4]
+    size: [19.5, 8.1]
+    title: PV POWER
+    range: [-14, 10]
+    unit: kW
+    decimals: 1
+    series:
+      - { entity: sensor.helios_forecast_power_now, attribute: forecast, x: datetime, y: watts, scale: 0.001, style: line, dashed: true, color: air, label: Forecast }
+      - { entity: sensor.gridx_photovoltaic, scale: 0.001, style: line, color: power, label: Actual }
+
+pipes:
+  - { from: pv.bottom, to: node.top, medium: power, flow: { entity: sensor.gridx_photovoltaic, above: 50 } }
+  - from: grid.right
+    to: node.left
+    medium: power
+    flow: { any: [{ entity: sensor.gridx_grid, above: 50 }, { entity: sensor.gridx_grid, below: -50 }] }
+    reverse: { entity: sensor.gridx_grid, below: 0 }
+  - from: node.bottom
+    to: battery.top
+    medium: power
+    flow: { any: [{ entity: sensor.gridx_battery_charging_power, above: 50 }, { entity: sensor.gridx_battery_discharging_power, above: 50 }] }
+    reverse: { entity: sensor.gridx_battery_discharging_power, above: 50 }
+  - from: node.right
+    to: bus.left
+    medium: power
+    flow: { any: [{ entity: sensor.gridx_consumption, above: 50 }, { entity: sensor.gridx_ev_charger_power, above: 50 }] }
+  # Busbar: vertical from the junction, then straight into each consumer
+  - { from: bus.top, to: house.left, medium: power, route: v, flow: { entity: sensor.gridx_consumption, above: 50 } }
+  - { from: bus.right, to: hp.left, medium: power, flow: { entity: sensor.gridx_heat_pump, above: 50 } }
+  - { from: bus.bottom, to: wallbox.left, medium: power, route: v, flow: { entity: sensor.gridx_ev_charger_power, above: 50 } }

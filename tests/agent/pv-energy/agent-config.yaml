@@ -1,0 +1,73 @@
+type: custom:pipeworks-card
+title: ENERGY FLOW
+size: [40, 34]
+components:
+  - id: pv
+    type: pv
+    at: [2, 2]
+    size: [6, 6]
+    title: PV
+    running: sensor.solaredge_current_power
+    main: { entity: sensor.solaredge_current_power, scale: 0.001, unit: kW, decimals: 2 }
+  - id: battery
+    type: battery
+    at: [2, 10]
+    size: [6, 6]
+    title: BATTERY
+    level: sensor.solaredge_battery_level
+    main: { entity: sensor.solaredge_battery_power, abs: true, scale: 0.001, unit: kW, decimals: 2 }
+  - id: grid
+    type: grid
+    at: [2, 18]
+    size: [6, 6]
+    title: GRID
+    main: { entity: sensor.solaredge_grid_power, abs: true, scale: 0.001, unit: kW, decimals: 2 }
+  - id: house
+    type: house
+    at: [27, 1.5]
+    size: [9, 7]
+    title: HOUSE
+    main: { entity: sensor.solaredge_house_consumption, scale: 0.001, unit: kW, decimals: 2 }
+  - id: hp
+    type: box
+    at: [27, 9.5]
+    size: [9, 7]
+    title: HEAT PUMP
+    running: sensor.heat_pump_power
+    main: { entity: sensor.heat_pump_power, scale: 0.001, unit: kW, decimals: 2 }
+  - id: car
+    type: wallbox
+    at: [27, 17.5]
+    size: [9, 7]
+    title: WALLBOX
+    running: sensor.ev_charger_power
+    main: { entity: sensor.ev_charger_power, scale: 0.001, unit: kW, decimals: 2 }
+    sub: sensor.ev_charger_session_energy
+  - id: pool
+    type: box
+    at: [27, 25.5]
+    size: [9, 7]
+    title: POOL PUMP
+    running: switch.pool_pump
+    main: sensor.pool_pump_power
+    sub: sensor.pool_water_temperature
+pipes:
+  - from: pv.right
+    to: [17, 5]
+    medium: power
+    flow: { entity: sensor.solaredge_current_power, above: 0 }
+  - from: battery.right
+    to: [17, 13]
+    medium: power
+    flow: { any: [{ entity: sensor.solaredge_battery_power, above: 50 }, { entity: sensor.solaredge_battery_power, below: -50 }] }
+    reverse: { entity: sensor.solaredge_battery_power, above: 0 }
+  - from: grid.right
+    to: [17, 21]
+    medium: power
+    flow: { any: [{ entity: sensor.solaredge_grid_power, above: 50 }, { entity: sensor.solaredge_grid_power, below: -50 }] }
+    reverse: { entity: sensor.solaredge_grid_power, below: 0 }
+  - { from: [17, 5], to: [17, 29], medium: power }
+  - { from: [17, 5], to: house.left, medium: power, flow: sensor.solaredge_house_consumption }
+  - { from: [17, 13], to: hp.left, medium: power, flow: sensor.heat_pump_power }
+  - { from: [17, 21], to: car.left, medium: power, flow: sensor.ev_charger_power }
+  - { from: [17, 29], to: pool.left, medium: power, flow: switch.pool_pump }
