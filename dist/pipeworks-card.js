@@ -139,11 +139,16 @@ const THEMES = {
 :host(:not([mode="light"])) .title { filter: drop-shadow(0 0 4px var(--pw-title)); }
 :host(:not([mode="light"])) .big, :host(:not([mode="light"])) .mid { filter: drop-shadow(0 0 6px var(--pw-frame)); }
 .t-heat_pump.on > .frame { animation: neon-pulse 2.4s ease-in-out infinite alternate; }
+.t-tank.on > .frame, .t-box.on > .frame { animation: neon-pulse-half 2.4s ease-in-out infinite alternate; }
 @keyframes neon-pulse {
   from { filter: drop-shadow(0 0 calc(2px * var(--pw-glow)) var(--pw-active)); }
   to { filter: drop-shadow(0 0 calc(9px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(20px * var(--pw-glow)) var(--pw-active)); }
 }
-@media (prefers-reduced-motion: reduce) { .t-heat_pump.on > .frame { animation: none; } }`,
+@keyframes neon-pulse-half {
+  from { filter: drop-shadow(0 0 calc(1px * var(--pw-glow)) var(--pw-active)); }
+  to { filter: drop-shadow(0 0 calc(4.5px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(10px * var(--pw-glow)) var(--pw-active)); }
+}
+@media (prefers-reduced-motion: reduce) { .comp.on > .frame { animation: none; } }`,
     temperature: [[20, "#00c8ff"], [40, "#d45bff"], [60, "#ff2b6d"]],
   },
 };
@@ -309,7 +314,8 @@ define("tank", {
       s += `<rect class="level" x="6" y="6" width="${P(w) - 12}" height="0" ${ctx.bind("level", asSpec(c.level), { y: 6, h: P(h) - 12 })}/>`;
     }
     if (c.title) s += `<text class="title" x="${P(w / 2)}" y="${P(1.3)}" text-anchor="middle">${esc(c.title)}</text>`;
-    if (c.running !== undefined || c.warn !== undefined) s += `<circle class="led" cx="${P(w / 2)}" cy="${P(2.2)}" r="5"/>`;
+    // Status LED under the title, only where the value leaves room; the frame colour shows the state anyway
+    if ((c.running !== undefined || c.warn !== undefined) && h * 0.45 >= 4) s += `<circle class="led" cx="${P(w / 2)}" cy="${P(2.2)}" r="5"/>`;
     let y = h * 0.45;
     if (c.main) {
       const m = asSpec(c.main);

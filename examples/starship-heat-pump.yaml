@@ -141,6 +141,8 @@ components:
     title: HOT WATER
     # max: the sight glass (steampunk) fills up to the target temperature
     temperature: { entity: sensor.cu401b_g_dhw_storage_temperature, max: number.cu401b_g_dhw_temperature }
+    # on while the hot water charges (neon: the frame pulses)
+    running: binary_sensor.cu401b_g_dhw_charging
     main: sensor.cu401b_g_dhw_storage_temperature
     sub: { entity: sensor.cu401b_g_dhw_storage_temperature, trend: 60m }
   - id: buffer
@@ -150,6 +152,8 @@ components:
     title: BUFFER
     # max: the sight glass (steampunk) fills up to the flow target of the heating curve
     temperature: { entity: sensor.cu401b_g_buffer_main_temperature, max: sensor.wp_vorlauf_soll }
+    # on while the heat pump charges the buffer: compressor running, no hot water charge
+    running: { all: [binary_sensor.cu401b_g_compressor, { not: binary_sensor.cu401b_g_dhw_charging }] }
     main: sensor.cu401b_g_buffer_main_temperature
     sub: { entity: sensor.cu401b_g_buffer_main_temperature, trend: 15m }
 

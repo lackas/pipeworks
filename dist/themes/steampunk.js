@@ -108,7 +108,7 @@
     const cx = (gw - 1.1) / 2 + 0.2;
     if (c.main) s += ctx.text(asSpec(c.main), cx, mid, "mid", "middle");
     if (c.sub) s += ctx.text(asSpec(c.sub), cx, mid + 0.85, "small", "middle");
-    if (c.running !== undefined || c.warn !== undefined) s += lamp(P(cx), P(2.6));
+    if ((c.running !== undefined || c.warn !== undefined) && mid >= 5) s += lamp(P(cx), P(2.6));
     return s;
   };
 
