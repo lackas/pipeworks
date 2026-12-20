@@ -872,6 +872,11 @@ function validate(cfg) {
     for (const k of ["min", "max"]) if (s[k] !== undefined && !isNum(s[k])) spec(`${where}.${k}`, s[k]);
     if (isNum(s.min) && isNum(s.max) && s.min >= s.max) fail(where, "min must be below max");
     if (s.entities && !Array.isArray(s.entities)) fail(where, "entities must be a list");
+    if (s.parts !== undefined) {
+      if (!Array.isArray(s.parts) || s.parts.length < 2) fail(where, "parts must be a list of at least two values");
+      s.parts.forEach((x, i) => spec(`${where}.parts[${i}]`, x));
+    }
+    if (s.separator !== undefined && typeof s.separator !== "string") fail(where, "separator must be text");
   };
   const cond = (where, c) => {
     if (c === undefined || typeof c === "boolean" || typeof c === "string") return;
@@ -1389,6 +1394,13 @@ class PipeworksCard extends HTMLElement {
           if (!se.attribute) hist.add(se.entity);
         }
         for (const m of [b.spec.min, b.spec.max]) if (m !== undefined && typeof m !== "number") watch.add(asSpec(m).entity);
+        for (const x of b.spec.parts || []) {
+          const ps = asSpec(x);
+          ids(ps).forEach((id) => watch.add(id));
+          if (ps.trend || ps.change) ids(ps).forEach((id) => hist.add(id));
+          if (ps.when !== undefined) walkCond(ps.when, (id) => watch.add(id));
+          if (ps.duration !== undefined) walkCond(ps.duration, (id) => (hist.add(id), watch.add(id)));
+        }
       }
     }
     for (const t of this._timelines) {
@@ -1564,6 +1576,8 @@ class PipeworksCard extends HTMLElement {
   // Value spec to text; see docs for all keys
   _value(s) {
     if (s.when !== undefined && !this._cond(s.when)) return s.else ?? "–";
+    // Several values in one row, each formatted on its own
+    if (s.parts) return s.parts.map((x) => this._value(asSpec(x))).join(s.separator ?? " / ");
     if (s.duration !== undefined) {
       if (!this._cond(s.duration)) return s.else ?? "–";
       const since = this._trueSince(s.duration);

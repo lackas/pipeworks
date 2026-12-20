@@ -171,7 +171,8 @@ components:
       - { label: Ø Room, match: "climate.hmip_og_*", attribute: current_temperature, unit: °C }
       - { label: Trend, match: "sensor.hmip_thermostat_og_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_og_*", agg: count, above: 0, of_total: true }
-      - { label: Ø Valve, match: "sensor.hmip_hzk_og_*", decimals: 0 }
+      # average valve opening over all circuits / over the open ones only
+      - { label: Ø Ventil, separator: "/", parts: [{ match: "sensor.hmip_hzk_og_*", decimals: 0, unit: "" }, { match: "sensor.hmip_hzk_og_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.df_flur, binary_sensor.df_kuche, binary_sensor.df_treppenturm], agg: count, state: "on", of_total: true }
   - id: ground
     type: box
@@ -183,7 +184,8 @@ components:
       - { label: Ø Room, match: "climate.hmip_eg_*", attribute: current_temperature, unit: °C }
       - { label: Trend, match: "sensor.hmip_thermostat_eg_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_eg_*", agg: count, above: 0, of_total: true }
-      - { label: Ø Valve, match: "sensor.hmip_hzk_eg_*", decimals: 0 }
+      # average valve opening over all circuits / over the open ones only
+      - { label: Ø Ventil, separator: "/", parts: [{ match: "sensor.hmip_hzk_eg_*", decimals: 0, unit: "" }, { match: "sensor.hmip_hzk_eg_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.hmip_fenster_eg_ankleide, binary_sensor.hmip_fenster_eg_badezimmer, binary_sensor.hmip_fenster_eg_kinderzimmer_1, binary_sensor.hmip_fenster_eg_kinderspielecke, binary_sensor.hmip_fenster_eg_kuche, binary_sensor.hmip_fenster_eg_kinderzimmer_2, binary_sensor.hmip_fenster_schlafzimmer, binary_sensor.hmip_shutter_contact_invisible], agg: count, state: "on", of_total: true }
   - id: basement
     type: box
@@ -195,7 +197,8 @@ components:
       - { label: Ø Room, match: "climate.hmip_kl_*", attribute: current_temperature, unit: °C }
       - { label: Trend, match: "sensor.hmip_thermostat_kl_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_kl_*", agg: count, above: 0, of_total: true }
-      - { label: Ø Valve, match: "sensor.hmip_hzk_kl_*", decimals: 0 }
+      # average valve opening over all circuits / over the open ones only
+      - { label: Ø Ventil, separator: "/", parts: [{ match: "sensor.hmip_hzk_kl_*", decimals: 0, unit: "" }, { match: "sensor.hmip_hzk_kl_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.hmip_fenster_kl_arbeitszimmer, binary_sensor.hmip_fenster_kl_gastezimmer, binary_sensor.hmip_fenster_kl_pool_links, binary_sensor.hmip_fenster_kl_pool_rechts, binary_sensor.hmip_fenster_kl_waschkuche], agg: count, state: "on", of_total: true }
 
   # Footer
