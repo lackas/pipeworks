@@ -149,9 +149,11 @@ const THEMES = {
   to { filter: drop-shadow(0 0 calc(9px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(20px * var(--pw-glow)) var(--pw-active)); }
 }
 @keyframes neon-pulse-half {
-  from { filter: drop-shadow(0 0 calc(1px * var(--pw-glow)) var(--pw-active)); }
-  to { filter: drop-shadow(0 0 calc(4.5px * var(--pw-glow)) var(--pw-active)) drop-shadow(0 0 calc(10px * var(--pw-glow)) var(--pw-active)); }
+  from { filter: drop-shadow(0 0 calc(1px * var(--pw-glow)) var(--pulse, var(--pw-active))); }
+  to { filter: drop-shadow(0 0 calc(4.5px * var(--pw-glow)) var(--pulse, var(--pw-active))) drop-shadow(0 0 calc(10px * var(--pw-glow)) var(--pulse, var(--pw-active))); }
 }
+/* Tanks keep their own frame colour while charging and pulse in it */
+.t-tank.on > .frame { stroke: var(--pw-frame); --pulse: var(--pw-frame); }
 @media (prefers-reduced-motion: reduce) { .comp.on > .frame { animation: none; } }`,
     temperature: [[20, "#00c8ff"], [40, "#d45bff"], [60, "#ff2b6d"]],
   },
