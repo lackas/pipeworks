@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders docs/gallery from the examples (live data) and the agent-test configs (fictional data).
+# Renders docs/gallery from the examples (live data), the agent-test configs and docs/gallery/src (fictional data).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-~/src/venv/ha/bin/python3}
@@ -17,6 +17,8 @@ r examples/steampunk-heat-pump.yaml $G/own-steampunk.png
 r examples/steampunk-heat-pump.yaml $G/own-steampunk-light.png --dark false
 r examples/starship-heat-pump.yaml $G/own-starship.png
 r examples/starship-heat-pump.yaml $G/own-starship-light.png --dark false
+r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint.png
+r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint-light.png --dark false
 r examples/water-laundry.yaml $G/own-water-laundry.png --width 1000
 r examples/water-laundry.yaml $G/own-water-laundry-light.png --width 1000 --dark false
 r examples/pv-battery-wallbox.yaml $G/own-energy.png --width 1140
@@ -27,5 +29,9 @@ r "$(themed steampunk "$T/hc.yaml")" $G/own-heating-circuits-steampunk.png
 A=tests/agent/air-heat-pump
 r $A/agent-config.yaml $G/air-heat-pump-industrial-dark.png --states $A/entities.csv
 r $A/agent-config.yaml $G/air-heat-pump-industrial-light.png --states $A/entities.csv --dark false
+# Charging animations, made-up states
+for t in steampunk:false starship:true; do
+  "$PY" tools/render_gif.py $G/src/charging-${t%%:*}.yaml $G/charging-${t%%:*}.gif --states $G/src/charging.csv --dark ${t##*:} --lang en --out-width 272 >/dev/null
+done
 rm -r "$T"
 echo "gallery rendered"

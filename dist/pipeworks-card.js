@@ -3,11 +3,11 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.16.1";
+const VERSION = "0.17.0";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use
-const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js" };
+const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js" };
 const BASE_URL = import.meta.url;
 const ON_STATES = new Set(["on", "true", "open", "home", "heat", "heating", "charging", "running", "active"]);
 const NO_VALUE = new Set(["unavailable", "unknown", "none", ""]);
@@ -581,9 +581,12 @@ define("wallbox", {
       const cw = Math.max(60, w - 52), k = cw / 100;
       carSvg = `<g class="ev" ${ctx.cls(c.connected, "ev-on")}>` +
         `<g class="ev-car" transform="translate(${w - cw - 2} 14) scale(${k.toFixed(3)})">` +
+        // Themes draw their own vehicle in the same 100 x 34 box (_vehicle, experimental)
+        (c._vehicle ? c._vehicle + "</g>" :
         `<path class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" d="M4 24 Q4 16 14 15 L30 14 Q38 4 52 4 L66 4 Q76 4 84 14 L94 16 Q98 17 98 24 L98 27 L4 27 Z"/>` +
         `<path class="glyph" style="opacity: .5" d="M34 14 Q40 7 52 7 L57 7 L57 14 Z M60 7 L66 7 Q73 7 79 14 L60 14 Z"/>` +
-        `<circle class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" cx="24" cy="28" r="6.5"/><circle class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" cx="78" cy="28" r="6.5"/></g>` +
+        [24, 78].map((x) => `<g class="spin"><circle class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" cx="${x}" cy="28" r="6.5"/>` +
+          `<path class="glyph-line" style="stroke-width: ${(1.5 / k).toFixed(2)}" d="M${x} 23.5 V32.5 M${x - 4.5} 28 H${x + 4.5}"/></g>`).join("") + "</g>") +
         `<path class="glyph-line ev-cable" d="M${m + 8} 44 C${m + 22} 54 ${w - cw + 2} 52 ${w - cw + 6} ${14 + 18 * k}"/></g>`;
     }
     const sym = carSvg + `<rect class="symbol" x="${m - 14}" y="2" width="28" height="46" rx="7"/>

@@ -132,6 +132,31 @@
   const valve3 = (c, ctx) => `<g class="${c.position ? "has-pos" : ""}">` + brass("M-12 -8 L0 0 L-12 8 Z") +
     PD.helpers.valvePort(c, ctx, "right", brass("M12 -8 L0 0 L12 8 Z")) +
     PD.helpers.valvePort(c, ctx, "top", brass("M-8 -12 L0 0 L8 -12 Z")) + `</g>${handwheel(16)}`;
+  // The car becomes a steam locomotive: the core wallbox is kept (layout, cable), only the vehicle
+  // is replaced. Same 100 x 34 box as the car; the cable meets the cab on the left. While
+  // charging the wheels turn and steam rises from the chimney.
+  const wheel = (cx, r) => {
+    let spokes = "";
+    for (let i = 0; i < 4; i++) spokes += `<path d="M${cx} 28 l${(r * Math.cos((i * Math.PI) / 4)).toFixed(1)} ${(r * Math.sin((i * Math.PI) / 4)).toFixed(1)} M${cx} 28 l${(-r * Math.cos((i * Math.PI) / 4)).toFixed(1)} ${(-r * Math.sin((i * Math.PI) / 4)).toFixed(1)}" stroke="#4a3410" stroke-width="1"/>`;
+    return `<g class="spin"><circle cx="${cx}" cy="28" r="${r}" fill="url(#sp-brass)" stroke="#2b1a08" stroke-width="1.5"/>${spokes}</g>`;
+  };
+  const loco =
+    `<rect x="2" y="1" width="28" height="4" rx="1.5" fill="#2b1a08"/>` +
+    `<rect x="5" y="4" width="22" height="20" fill="url(#sp-copper)" stroke="#2b1a08" stroke-width="1.2"/>` +
+    `<rect class="sp-cab" x="10" y="8" width="11" height="8" rx="1.5"/>` +
+    `<rect x="26" y="9" width="62" height="15" rx="7" fill="url(#sp-copper)" stroke="#2b1a08" stroke-width="1.2"/>` +
+    `<path d="M40 9 V24 M56 9 V24 M72 9 V24" stroke="url(#sp-brass)" stroke-width="2.5"/>` +
+    `<path d="M50 9 A6 6 0 0 1 62 9 Z" fill="url(#sp-brass)" stroke="#2b1a08"/>` +
+    `<path d="M78 9 V3 H76 V-1 H88 V3 H86 V9 Z" fill="#2b1a08"/>` +
+    `<path d="M88 22 L98 32 H86 Z" fill="url(#sp-brass)" stroke="#2b1a08"/>` +
+    `<rect x="2" y="23" width="90" height="3" fill="#2b1a08"/>` +
+    wheel(14, 5) + wheel(38, 8) + wheel(60, 8) + wheel(80, 5) +
+    `<path d="M38 31 H60" stroke="#8a6a35" stroke-width="2.5" stroke-linecap="round"/>` +
+    `<circle class="sp-steam" cx="82" cy="-5" r="4"/><circle class="sp-steam sp-steam2" cx="82" cy="-5" r="4"/>`;
+  const wallbox = (c, ctx) => PD.helpers.base("wallbox", { ...c, _vehicle: loco }, ctx);
+  // Timeline bars get a polished-metal sheen across the whole bar
+  const timeline = (c, ctx) => PD.helpers.base("timeline", c, ctx) +
+    `<rect width="${P(c.size[0])}" height="${P(c.size[1])}" fill="url(#sp-sheen)" pointer-events="none"/>`;
   const junction = (c) => (c.dot === false ? "" : `<rect x="-7" y="-7" width="14" height="14" rx="3" fill="url(#sp-brass)" stroke="#4a3410"/>${rivet(0, 0, 2.4)}`);
 
   // Stone-lined shaft with brass rim, copper riser with paddle-wheel pump
@@ -248,6 +273,10 @@
     <radialGradient id="sp-rivet" cx=".35" cy=".35" r=".7">
       <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#c9a24f"/><stop offset="1" stop-color="#5a3f14"/>
     </radialGradient>
+    <linearGradient id="sp-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".28" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+    </linearGradient>
     <linearGradient id="sp-copper" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#5a2a12"/><stop offset=".25" stop-color="#b4582a"/>
       <stop offset=".42" stop-color="#e89464"/><stop offset=".6" stop-color="#b4582a"/><stop offset="1" stop-color="#4a220e"/>
@@ -299,9 +328,15 @@
 .comp.warn > .sp-plate { stroke: var(--pw-warn); }
 .sp-pipe .pipe-flow { stroke: #fff6dc; stroke-linecap: round; }
 .sp-wire .pipe-flow { stroke: #fff6dc; stroke-width: 2px; stroke-dasharray: 2 18; }
-.frame { stroke-width: 3; }`,
+.frame { stroke-width: 3; }
+.sp-cab { fill: #3a2a1a; } .ev-on .sp-cab { fill: #ffbf4a; }
+.sp-steam { fill: var(--pw-air); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.on .ev .spin { animation-duration: 2.4s; }
+.on .sp-steam { animation: sp-steam 2.4s ease-out infinite; } .on .sp-steam2 { animation-delay: 1.2s; }
+@keyframes sp-steam { from { opacity: .9; transform: translate(0, 0) scale(.7); } to { opacity: 0; transform: translate(10px, -16px) scale(2); } }
+@media (prefers-reduced-motion: reduce) { .sp-steam { animation: none !important; } }`,
     temperature: [[20, "#4f7f8a"], [40, "#d0903c"], [60, "#c0442a"]],
-    symbols: { box, heat_pump: heatPump, tank, well, pump, valve, valve3, junction, gauge },
+    symbols: { box, heat_pump: heatPump, tank, well, pump, valve, valve3, junction, gauge, wallbox, timeline },
     chrome,
     pipe,
     defs,

@@ -1,0 +1,14 @@
+# Source of docs/gallery/charging-steampunk.gif (made-up states in charging.csv)
+type: custom:pipeworks-card
+theme: steampunk
+size: [11, 7.4]
+components:
+  - id: wallbox
+    type: wallbox
+    at: [1, 0.2]
+    size: [9, 6]
+    title: WALLBOX
+    connected: binary_sensor.car_plugged_in
+    running: binary_sensor.car_charging
+    main: { entity: sensor.charger_power, unit: kW, decimals: 1 }
+    sub: { entity: sensor.car_battery_level, decimals: 0, prefix: "Car " }

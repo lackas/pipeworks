@@ -1,0 +1,105 @@
+// Blueprint theme for Pipeworks: a technical drawing on blueprint paper with a grid, a double
+// border and a title block. Pipes are drawn as two parallel lines, and a slight displacement
+// filter makes the lines look drawn by hand. Light mode is the whiteprint: blue lines on paper.
+// Loaded automatically by the card for `theme: blueprint`.
+
+(() => {
+  const PW = window.Pipeworks;
+  if (!PW) {
+    console.error("blueprint theme: load pipeworks-card first");
+    return;
+  }
+  const { P, esc } = PW.helpers;
+  const G = PW.grid;
+
+  // Pipe as two parallel lines: a wide stroke in the medium colour, hollowed out with the paper
+  // colour; the flow runs inside. Wires stay single lines.
+  function pipe({ d, medium, attrs }) {
+    const custom = /^(#|rgb|hsl)/.test(medium);
+    const cls = custom ? "" : ` m-${medium}`;
+    const style = custom ? ` style="--m:${medium}"` : "";
+    const power = medium === "power";
+    return `<g class="pipe bp-pipe${power ? " power" : ""}${cls}"${style} ${attrs}><path class="pipe-bg" d="${d}"/>` +
+      (power ? "" : `<path class="bp-core" d="${d}"/>`) + `<path class="pipe-flow" d="${d}"/></g>`;
+  }
+
+  // Paper with a fine grid, a double border and a title block in the bottom margin
+  function chrome(OW, OH, _h, { title, margin }) {
+    const W = P(OW), H = P(OH);
+    let s = `<rect width="${W}" height="${H}" style="fill: var(--pw-bg)"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#bp-grid)"/>`;
+    s += `<rect class="bp-border" x="6" y="6" width="${W - 12}" height="${H - 12}"/>`;
+    s += `<rect class="bp-border bp-thick" x="12" y="12" width="${W - 24}" height="${H - 24}"/>`;
+    // Title block: title on the left, small fields on the right
+    const bh = P(margin.bottom) - 20, bw = Math.min(W - 40, P(24)), x = W - 12 - bw, y = H - 12 - bh;
+    const fw = P(7);
+    s += `<g class="bp-block"><rect class="bp-border bp-thick" x="${x}" y="${y}" width="${bw}" height="${bh}"/>`;
+    s += `<line class="bp-border" x1="${x + bw - fw}" y1="${y}" x2="${x + bw - fw}" y2="${y + bh}"/>`;
+    s += `<line class="bp-border" x1="${x + bw - fw}" y1="${y + bh / 2}" x2="${x + bw}" y2="${y + bh / 2}"/>`;
+    if (title) s += `<text class="bp-title" x="${x + 12}" y="${y + bh / 2 + 9}">${esc(title)}</text>`;
+    s += `<text class="bp-field" x="${x + bw - fw + 8}" y="${y + bh / 2 - 7}">PIPEWORKS</text>`;
+    s += `<text class="bp-field" x="${x + bw - fw + 8}" y="${y + bh - 7}">SHEET 1/1</text></g>`;
+    return s;
+  }
+
+  const defs = `
+<pattern id="bp-grid" width="${G * 5}" height="${G * 5}" patternUnits="userSpaceOnUse">
+  <path d="M${G} 0V${G * 5}M${G * 2} 0V${G * 5}M${G * 3} 0V${G * 5}M${G * 4} 0V${G * 5}M0 ${G}H${G * 5}M0 ${G * 2}H${G * 5}M0 ${G * 3}H${G * 5}M0 ${G * 4}H${G * 5}" class="bp-grid-minor"/>
+  <path d="M0 0V${G * 5}M0 0H${G * 5}" class="bp-grid-major"/>
+</pattern>
+<filter id="bp-rough" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/>
+  <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+</filter>`;
+
+  PW.registerTheme("blueprint", {
+    extends: "industrial",
+    label: "Blueprint",
+    fonts: ["https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap"],
+    margin: { left: 0.8, top: 0.8, right: 0.8, bottom: 3.2 },
+    drawsTitle: true,
+    vars: {
+      font: '"Architects Daughter", "Comic Sans MS", cursive',
+      "pipe-width": "9px", "flow-width": "3px", "flow-dash": "8 10", "flow-offset": "-18",
+      "wire-width": "2px", "wire-dash": "3 8", "pipe-opacity": "1",
+    },
+    dark: {
+      bg: "#1b4f8a", panel: "#1b4f8a", frame: "#e8f1ff", divider: "#9cc0e8", "card-border": "none",
+      text: "#e8f1ff", title: "#ffffff", label: "#bcd6f2", value: "#ffffff", muted: "#bcd6f2", hover: "#ffe066",
+      symbol: "#e8f1ff", active: "#ffe066", ok: "#b8f5a0", warn: "#ff9a8a", off: "#4f7fb5",
+      "ok-glow": "none", "warn-glow": "none",
+      hot: "#ffb3a6", warm: "#ffe08a", cold: "#a8d8ff", brine: "#a6f0dc", water: "#c8ecff",
+      power: "#fff4a8", gas: "#e3c2ff", air: "#d8e6f5",
+      "fill-opacity": ".35", "bp-grid": "#ffffff",
+    },
+    light: {
+      bg: "#f6f4ec", panel: "#f6f4ec", frame: "#1f4e8c", divider: "#7f9cc4", "card-border": "none",
+      text: "#1f4e8c", title: "#163a6a", label: "#45699a", value: "#10305a", muted: "#45699a", hover: "#c0392b",
+      symbol: "#1f4e8c", active: "#c0392b", ok: "#2e8b57", warn: "#c0392b", off: "#b9c8dc",
+      "ok-glow": "none", "warn-glow": "none",
+      hot: "#d9534f", warm: "#e08e0b", cold: "#2f74c0", brine: "#1d9a86", water: "#3a9ad9",
+      power: "#c9a000", gas: "#8e5cc4", air: "#7d91a6",
+      "fill-opacity": ".25", "bp-grid": "#1f4e8c",
+    },
+    defs,
+    css: `
+.value, .big, .mid { font-weight: 400; }
+.title { letter-spacing: 1.5px; font-size: 14px; }
+.bp-grid-minor { stroke: var(--pw-bp-grid); stroke-width: .5; opacity: .12; fill: none; }
+.bp-grid-major { stroke: var(--pw-bp-grid); stroke-width: 1; opacity: .22; fill: none; }
+.bp-border { fill: none; stroke: var(--pw-frame); stroke-width: 1; }
+.bp-thick { stroke-width: 2.2; }
+.bp-block .bp-border.bp-thick { fill: var(--pw-bg); }
+.bp-title { fill: var(--pw-title); font-size: 24px; letter-spacing: 2px; }
+.bp-field { fill: var(--pw-label); font-size: 13px; letter-spacing: 1px; }
+.frame, .symbol { stroke-width: 1.6; }
+.frame, .symbol { filter: url(#bp-rough); }
+.bp-pipe .pipe-bg { stroke-linecap: butt; stroke-linejoin: miter; }
+.bp-core { fill: none; stroke: var(--pw-bg); stroke-width: calc(var(--pw-pipe-width) - 3.4px); stroke-linejoin: miter; }
+.comp.on > .frame { stroke-width: 2.4; }
+.led { stroke: var(--pw-frame); stroke-width: 1; }`,
+    temperature: [[20, "#a8d8ff"], [40, "#ffe08a"], [60, "#ffb3a6"]],
+    chrome,
+    pipe,
+  });
+})();

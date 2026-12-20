@@ -1,0 +1,5 @@
+entity_id,state,unit
+binary_sensor.car_plugged_in,on,
+binary_sensor.car_charging,on,
+sensor.charger_power,11.0,kW
+sensor.car_battery_level,64,%

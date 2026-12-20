@@ -15,9 +15,15 @@ checks the config and names the faulty component or pipe, so the agent fixes its
 
 The pictures below show one house and one agent test, as examples of what the kit can draw.
 
-Pipes flow, pumps and wheels turn and well water moves while the plant runs:
+Pipes flow, pumps and wheels turn and well water moves while the plant runs. Some themes bring
+their own vehicles to the wallbox:
 
-<img src="docs/gallery/animation.gif" width="400" alt="Well pump and heat pump running">
+<table><tr>
+<td rowspan="2"><img src="docs/gallery/animation.gif" width="400" alt="Well pump and heat pump running"></td>
+<td><img src="docs/gallery/charging-steampunk.gif" width="200" alt="Steam locomotive charging at the wallbox, steampunk"></td>
+</tr><tr>
+<td><img src="docs/gallery/charging-starship.gif" width="200" alt="Shuttle charging at the wallbox, starship"></td>
+</tr></table>
 
 ## Themes
 
@@ -27,21 +33,17 @@ Home Assistant or is set with `mode`. Shown with live data from a ground-water h
 
 ### Industrial
 
-<p><img src="docs/gallery/own-industrial-dark.png" width="49%" alt="Industrial, dark"> <img src="docs/gallery/own-industrial-light.png" width="49%" alt="Industrial, light"></p>
+<p><img src="docs/gallery/own-industrial-light.png" width="49%" alt="Industrial, light"> <img src="docs/gallery/own-industrial-dark.png" width="49%" alt="Industrial, dark"></p>
 
-### Neon
+### More themes
 
-<p><img src="docs/gallery/own-neon.png" width="49%" alt="Neon, dark"> <img src="docs/gallery/own-neon-light.png" width="49%" alt="Neon, light"></p>
+Neon and steampunk, the steampunk one with a row of gauges ([config](examples/steampunk-heat-pump.yaml)):
 
-### Steampunk
+<p><img src="docs/gallery/own-neon-light.png" width="24%" alt="Neon, light"> <img src="docs/gallery/own-neon.png" width="24%" alt="Neon, dark"> <img src="docs/gallery/own-steampunk-light.png" width="24%" alt="Steampunk, light"> <img src="docs/gallery/own-steampunk.png" width="24%" alt="Steampunk, dark"></p>
 
-With a row of gauges ([config](examples/steampunk-heat-pump.yaml)).
+Starship and blueprint:
 
-<p><img src="docs/gallery/own-steampunk.png" width="49%" alt="Steampunk, dark"> <img src="docs/gallery/own-steampunk-light.png" width="49%" alt="Steampunk, light"></p>
-
-### Starship
-
-<p><img src="docs/gallery/own-starship.png" width="49%" alt="Starship, dark"> <img src="docs/gallery/own-starship-light.png" width="49%" alt="Starship, light"></p>
+<p><img src="docs/gallery/own-starship-light.png" width="24%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="24%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="24%" alt="Blueprint, dark"></p>
 
 ## Other plants
 
@@ -105,7 +107,8 @@ elsewhere stays data.
 ## Development
 
 `tools/render.py <config> <out.png>` renders a config with live data in headless Chrome
-(`--states file.csv` for made-up data). `tools/render_gallery.sh` renders `docs/gallery`.
+(`--states file.csv` for made-up data). `tools/render_gallery.sh` renders `docs/gallery`, with
+`tools/render_gif.py` for the animations.
 `tools/validate.py <config> --entities <export.csv>` runs the card's validation, its layout
 check and an entity check, for agents that can run commands. `tools/check_geometry.py` compares component positions and pipe paths of all example configs
 with `tests/geometry/`, so a change that would move existing diagrams shows up before release.

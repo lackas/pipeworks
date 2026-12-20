@@ -13,7 +13,7 @@ title: HEATING          # optional, drawn top left
 size: [55, 33]          # canvas in grid units
 max_height: calc(100vh - 120px)   # optional: shrink to fit the screen height
 sticky_header: 2.4       # optional: keep the top band (title, legend) visible while scrolling a tall card
-theme: industrial       # optional: industrial, neon, steampunk, starship
+theme: industrial       # optional: industrial, neon, steampunk, starship, blueprint
 components:             # everything that is drawn, each with id, type, at
   - { id: buffer, type: tank, at: [27, 9], title: BUFFER, main: sensor.buffer_temperature }
 pipes:                  # connections between component ports
@@ -220,8 +220,10 @@ known state.
 `theme: industrial` (default) is a control-room look with a dark and a light palette.
 `theme: neon` uses the same drawings with glowing neon colours. `theme: steampunk` has its own
 drawings (brass, copper, rivets, manometers), `theme: starship` a starship-console look with an
-elbowed frame around the diagram; both are loaded by the card on first use. In starship the
-card title sits in the top frame bar, so keep it short (one or two words).
+elbowed frame around the diagram, `theme: blueprint` a technical drawing on blueprint paper with a
+title block; these three are loaded by the card on first use. In starship the card title sits in
+the top frame bar, so keep it short (one or two words). In blueprint it sits in the title block
+in the bottom margin.
 `mode: auto` (default) follows Home Assistant's dark mode, `mode: light` or `mode: dark` forces one.
 
 Colours and sizes are CSS variables and can be changed per card. Flat keys apply to both modes,

@@ -96,6 +96,18 @@
       `<rect class="ss-core" x="${l - 4}" y="38" width="6" height="10" rx="2"/>` + win;
     return PW.helpers.symbolLayout(c, ctx, ship, 3);
   };
+  // The car becomes a shuttle: the core wallbox is kept (layout, cable), only the vehicle is
+  // replaced. Same 100 x 34 box as the car, the cable still meets the hull on the left.
+  const shuttle =
+    `<path class="ss-pod" d="M14 9 L20 0 H30 L26 9 Z"/>` +
+    `<path class="ss-hull" d="M6 24 V14 Q6 9 14 9 L34 8 L42 3 H68 Q80 3 88 10 L97 16 Q99 18 97 21 L92 24 Z"/>` +
+    `<path class="ss-win" d="M70 6 Q79 6 85 11 H70 Z"/>` +
+    [0, 1, 2, 3].map((i) => `<rect class="ss-win" x="${20 + i * 11}" y="13" width="6" height="4" rx="1.5"/>`).join("") +
+    `<path class="ss-pod" d="M34 24 H42 L40 28 H32 Z"/>` +
+    `<rect class="ss-pod" x="4" y="28" width="64" height="7" rx="3.5"/>` +
+    `<path class="ss-warp" d="M9 31.5 H58"/>` +
+    `<rect class="ss-core ss-glow" x="60" y="28" width="10" height="7" rx="3.5"/>`;
+  const wallbox = (c, ctx) => PW.helpers.base("wallbox", { ...c, _vehicle: shuttle }, ctx);
   const junction = (c) => (c.dot === false ? "" : `<rect x="-5" y="-5" width="10" height="10" rx="2" class="ss-valve"/>`);
 
   // Ring of segments with a bright pointer, value in the centre
@@ -214,7 +226,14 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .ss-blade { fill: var(--pw-ss-c4); } .on .ss-blade { fill: var(--pw-active); }
 .ss-valve { fill: var(--pw-ss-c3); }
 .ss-hull { fill: var(--pw-ss-c4); } .ss-pod { fill: var(--pw-ss-c3); }
-.ss-win { fill: var(--pw-bg); } .on .ss-win { fill: var(--pw-ss-c2); }
+.ss-win { fill: var(--pw-bg); } .on .ss-win, .ev-on .ss-win { fill: var(--pw-ss-c2); }
+.ev-on .ss-glow { fill: var(--pw-ss-c4); }
+.ss-warp { fill: none; stroke: var(--pw-ss-c4); stroke-width: 3; stroke-dasharray: 6 6; opacity: 0; }
+.on .ss-warp { opacity: 1; animation: ss-warp .6s linear infinite; }
+@keyframes ss-warp { to { stroke-dashoffset: -12; } }
+.on .ss-glow { animation: ss-thrust .6s ease-in-out infinite alternate; }
+@keyframes ss-thrust { from { fill: var(--pw-ss-c4); } to { fill: var(--pw-ss-c2); } }
+@media (prefers-reduced-motion: reduce) { .ss-glow, .ss-warp { animation: none !important; } }
 .vport.act .ss-valve { fill: var(--pw-ss-c1); stroke: none; }
 .ss-hub { fill: var(--pw-bg); stroke: var(--pw-ss-c3); stroke-width: 3; }
 .ss-hub-core { fill: var(--pw-ss-c1); }
@@ -227,7 +246,7 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .divider { stroke: var(--pw-ss-c4); stroke-width: 3; opacity: .6; }`,
     temperature: [[20, "#6688ff"], [40, "#ff9900"], [60, "#ff5533"]],
     symbols: {
-      box, heat_pump: heatPump, tank, pump, fan, valve, valve3, junction, gauge, house,
+      box, heat_pump: heatPump, tank, pump, fan, valve, valve3, junction, gauge, house, wallbox,
       // Data panels get the header block instead of a frame
       sun: (c, ctx) => panel(c) + PW.helpers.base("sun", { ...c, title: undefined }, ctx),
       ranking: (c, ctx) => panel(c) + PW.helpers.base("ranking", { ...c, title: undefined }, ctx),
