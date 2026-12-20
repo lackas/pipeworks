@@ -234,6 +234,8 @@ text { text-transform: uppercase; letter-spacing: .5px; }
 .ss-ring { fill: none; stroke: var(--pw-ss-c4); stroke-width: 6; stroke-dasharray: 14 7; }
 .on .ss-ring { stroke: var(--pw-active); }
 .ss-core { fill: var(--pw-off); } .on .ss-core { fill: var(--pw-ss-c2); }
+/* Timelines use the frame colours instead of the pipe colours */
+.t-timeline { --pw-cold: var(--pw-ss-c3); --pw-hot: var(--pw-ss-c5); --pw-warm: var(--pw-ss-c1); }
 .ss-wave { fill: none; stroke: var(--pw-ss-c2); stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .on .ss-wave { animation: ss-wave 1.6s ease-out infinite; } .on .ss-wave2 { animation-delay: .8s; }
 @keyframes ss-wave { from { opacity: 1; transform: scale(.55); } to { opacity: 0; transform: scale(1.05); } }
