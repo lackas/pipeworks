@@ -178,6 +178,7 @@ entity id or a mapping:
 | `entities` | explicit list, aggregated with `agg` |
 | `agg` | `avg` (default), `min`, `max`, `sum`, `count`. With `count`, `above`/`below` filter numbers and `state: "on"` counts states (open windows); `of_total: true` shows "3 / 7" |
 | `parts` | several values in one row, each a value spec of its own, joined by `separator` (default `" / "`). For the average valve opening over all circuits and over the open ones: `parts: [{ match: "sensor.valve_og_*" }, { match: "sensor.valve_og_*", above: 0 }]` shows "3 % / 12 %" |
+| `tooltip` | text shown when the pointer rests on a row of a box or heat pump, for example what the two numbers of a `parts` row mean |
 
 `trend` works on an entity state or on an aggregate of states (`match`/`entities`, for example the
 average room temperature of a floor), not with `attribute` or `minus`; `change` only on a single

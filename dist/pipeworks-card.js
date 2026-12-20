@@ -280,8 +280,10 @@ function boxBody(c, ctx, { mainX = 0.8, mainTop = 2.5, rowsTop } = {}) {
   y = Math.max(y, rowsTop ?? 0);
   for (const row of c.values || []) {
     const r = asSpec(row);
-    s += `<text class="label" x="${P(0.8)}" y="${P(y)}">${esc(r.label || "")}</text>`;
-    s += ctx.text(r, w - 0.8, y, r.small ? "small" : "value", "end");
+    // tooltip: shown when the pointer rests anywhere on the row (the transparent band catches it)
+    const tip = r.tooltip ? `<title>${esc(r.tooltip)}</title><rect x="0" y="${P(y) - 15}" width="${P(w)}" height="20" fill="transparent"/>` : "";
+    s += `<g>${tip}<text class="label" x="${P(0.8)}" y="${P(y)}">${esc(r.label || "")}</text>`;
+    s += `${ctx.text(r, w - 0.8, y, r.small ? "small" : "value", "end")}</g>`;
     y += 1.25;
   }
   return s;
@@ -877,6 +879,7 @@ function validate(cfg) {
       s.parts.forEach((x, i) => spec(`${where}.parts[${i}]`, x));
     }
     if (s.separator !== undefined && typeof s.separator !== "string") fail(where, "separator must be text");
+    if (s.tooltip !== undefined && typeof s.tooltip !== "string") fail(where, "tooltip must be text");
   };
   const cond = (where, c) => {
     if (c === undefined || typeof c === "boolean" || typeof c === "string") return;
