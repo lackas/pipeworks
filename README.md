@@ -9,6 +9,9 @@ can reach your Home Assistant (through the MCP server integration, or the REST A
 long-lived access token) reads the entities itself. The card checks the config and names the
 faulty component or pipe, so the agent can fix its own mistakes.
 
+There is no fixed layout. Every diagram is drawn for one plant, so yours will show your
+devices, rooms and values. The pictures below are from one house and from an agent test.
+
 Pipes flow, pumps and wheels turn and well water moves while the plant runs:
 
 <img src="docs/gallery/animation.gif" width="400" alt="Well pump and heat pump running">
