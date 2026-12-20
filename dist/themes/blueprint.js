@@ -1,6 +1,7 @@
 // Blueprint theme for Pipeworks: a technical drawing on blueprint paper with a grid, a double
 // border and a title block. Pipes are drawn as two parallel lines, and a slight displacement
-// filter makes the lines look drawn by hand. Light mode is the whiteprint: blue lines on paper.
+// filter makes the lines look drawn by hand; fills are hatched. Light mode is the whiteprint: blue
+// lines on paper.
 // Loaded automatically by the card for `theme: blueprint`.
 
 (() => {
@@ -47,6 +48,12 @@
   <path d="M${G} 0V${G * 5}M${G * 2} 0V${G * 5}M${G * 3} 0V${G * 5}M${G * 4} 0V${G * 5}M0 ${G}H${G * 5}M0 ${G * 2}H${G * 5}M0 ${G * 3}H${G * 5}M0 ${G * 4}H${G * 5}" class="bp-grid-minor"/>
   <path d="M0 0V${G * 5}M0 0H${G * 5}" class="bp-grid-major"/>
 </pattern>
+<pattern id="bp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="2.2" height="7" fill="#fff"/>
+</pattern>
+<mask id="bp-hatch-mask" maskContentUnits="userSpaceOnUse">
+  <rect x="-1000" y="-1000" width="4000" height="4000" fill="url(#bp-hatch)"/>
+</mask>
 <filter id="bp-rough" x="-5%" y="-5%" width="110%" height="110%">
   <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/>
   <feDisplacementMap in="SourceGraphic" scale="2.2"/>
@@ -97,7 +104,9 @@
 .bp-pipe .pipe-bg { stroke-linecap: butt; stroke-linejoin: miter; }
 .bp-core { fill: none; stroke: var(--pw-bg); stroke-width: calc(var(--pw-pipe-width) - 3.4px); stroke-linejoin: miter; }
 .comp.on > .frame { stroke-width: 2.4; }
-.led { stroke: var(--pw-frame); stroke-width: 1; }`,
+.led { stroke: var(--pw-frame); stroke-width: 1; }
+.fill, .level { mask: url(#bp-hatch-mask); opacity: 1; }
+.t-tank text, .t-well text { paint-order: stroke; stroke: var(--pw-bg); stroke-width: 6px; stroke-linejoin: round; }`,
     temperature: [[20, "#a8d8ff"], [40, "#ffe08a"], [60, "#ffb3a6"]],
     chrome,
     pipe,
