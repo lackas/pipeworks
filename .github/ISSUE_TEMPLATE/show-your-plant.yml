@@ -1,0 +1,33 @@
+name: Show your plant
+description: Share a diagram you built with Pipeworks
+title: "Show: "
+labels: [showcase]
+body:
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag the image in here. Remove anything private first (names, addresses).
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+  - type: textarea
+    id: plant
+    attributes:
+      label: Your plant
+      description: A few words on what it shows, and which agent wrote the config.
+  - type: textarea
+    id: config
+    attributes:
+      label: Config (optional)
+      description: Replace entity ids or names you do not want to publish.
+      render: yaml
+  - type: checkboxes
+    id: gallery
+    attributes:
+      label: Gallery
+      options:
+        - label: The screenshot and config may be copied into this repository (example gallery, MIT licence).

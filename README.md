@@ -45,6 +45,10 @@ Starship and blueprint:
 
 <p><img src="docs/gallery/own-starship-light.png" width="24.9%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24.9%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="23.6%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="23.6%" alt="Blueprint, dark"></p>
 
+Kraftwerk, a 1970s power-plant control room:
+
+<p><img src="docs/gallery/own-kraftwerk-light.png" width="23.9%" alt="Kraftwerk, light"> <img src="docs/gallery/own-kraftwerk.png" width="23.9%" alt="Kraftwerk, dark"></p>
+
 ## Other plants
 
 Water and laundry room ([config](examples/water-laundry.yaml)) and energy flow with PV, battery,
@@ -64,6 +68,14 @@ an agent that got only the guide, a short description and an entity list
 ([scenario](tests/agent/air-heat-pump/)).
 
 <p><img src="docs/gallery/air-heat-pump-industrial-dark.png" width="49%" alt="Agent-written heat pump, dark"> <img src="docs/gallery/air-heat-pump-industrial-light.png" width="49%" alt="Agent-written heat pump, light"></p>
+
+## Show your plant
+
+Built a diagram of your own plant? I would like to see what you make of it. Open an issue with
+the [Show your plant](https://github.com/lackas/pipeworks/issues/new?template=show-your-plant.yml)
+template: a screenshot in your favourite theme, a few words about the plant and, if you like, the
+config. Issues are public, so remove anything private first. If you would rather not post it
+publicly, send it to me by mail ([christian@lackas.net](mailto:christian@lackas.net)) instead.
 
 ## Install
 

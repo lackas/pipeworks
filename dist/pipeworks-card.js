@@ -8,8 +8,10 @@ const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use with the card's own
 // cache key (the resource's ?v=), so a redeploy also reaches the themes
-const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js" };
+const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js", kraftwerk: "themes/kraftwerk.js" };
 const BASE_URL = import.meta.url;
+// theme_switcher: the themes a click cycles through
+const SWITCH_THEMES = ["industrial", "neon", "steampunk", "starship", "blueprint", "kraftwerk"];
 const ON_STATES = new Set(["on", "true", "open", "home", "heat", "heating", "charging", "running", "active"]);
 const NO_VALUE = new Set(["unavailable", "unknown", "none", ""]);
 
@@ -74,6 +76,10 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 .m-gas { --m: var(--pw-gas); } .m-air { --m: var(--pw-air); }
 .error { fill: #ff5a3c; font-size: 14px; }
 ha-card.pw-has-sticky { overflow: clip; }
+ha-card { position: relative; }
+.pw-switch { position: absolute; top: 6px; left: 6px; z-index: 3; font: 11px/1 var(--pw-font); padding: 4px 8px; border-radius: 10px;
+  color: var(--pw-text); background: var(--pw-panel); border: 1px solid var(--pw-frame); opacity: .55; cursor: pointer; white-space: nowrap; }
+.pw-switch:hover { opacity: 1; }
 .pw-sticky { position: sticky; top: var(--header-height, 56px); z-index: 2; background: var(--pw-bg); border-bottom: 1px solid var(--pw-divider); }
 `;
 
@@ -315,7 +321,12 @@ define("tank", {
     }
     const rx = Math.min(P(w) / 2, P(0.9));
     s += `<rect class="frame" width="${P(w)}" height="${P(h)}" rx="${rx}"/>`;
-    if (temp) s += `<rect class="fill" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rx - 4}" fill="url(#${gid})"/>`;
+    // _fill_level (themes, experimental): the fill rises with the temperature between min and max
+    // (default 20 to 60, or temperature.min/max) instead of filling the whole tank
+    const rise = c._fill_level ? ` ${ctx.bind("level", { min: 20, max: 60, ...asSpec(c.temperature) }, { y: 6, h: P(h) - 12 })}` : "";
+    // The dash pattern strokes only the top edge, so a theme can draw the level line with a stroke colour
+    const edge = rise ? ` stroke-dasharray="${P(w) - 12} 99999"` : "";
+    if (temp) s += `<rect class="fill${rise ? " pw-rise" : ""}" x="6" y="6" width="${P(w) - 12}" height="${P(h) - 12}" rx="${rise ? 0 : rx - 4}" fill="url(#${gid})"${rise}${edge}/>`;
     if (c.level !== undefined) {
       s += `<rect class="level" x="6" y="6" width="${P(w) - 12}" height="0" ${ctx.bind("level", asSpec(c.level), { y: 6, h: P(h) - 12 })}/>`;
     }
@@ -821,6 +832,7 @@ function validate(cfg) {
   if (cfg.size !== undefined && !(isPoint(cfg.size) && cfg.size.every((v) => v > 0))) fail("size", "use [width, height] in grid units");
   if (cfg.mode !== undefined && !["auto", "light", "dark"].includes(cfg.mode)) fail("mode", "use auto, light or dark");
   if (cfg.sticky_header !== undefined && !(isNum(cfg.sticky_header) && cfg.sticky_header > 0)) fail("sticky_header", "height of the top band in grid units, e.g. 2.5");
+  if (cfg.theme_switcher !== undefined && typeof cfg.theme_switcher !== "boolean") fail("theme_switcher", "use true or false");
   if (cfg.time_format !== undefined && !["24h", "12h"].includes(cfg.time_format)) fail("time_format", "use 24h or 12h");
   if (cfg.max_height !== undefined && !/^(\d+(\.\d+)?(px|vh|em|rem|%)|calc\([\d\s.a-z%+*\/-]+\))$/.test(String(cfg.max_height))) {
     fail("max_height", "use a CSS length such as 80vh, 600px or calc(100vh - 120px)");
@@ -1000,6 +1012,10 @@ class PipeworksCard extends HTMLElement {
 
   setConfig(config) {
     validate(config);
+    if (config !== this._userConfig) this._switched = null;
+    this._userConfig = config;
+    // theme_switcher only changes what is shown, the saved config keeps its theme
+    if (this._switched) config = { ...config, theme: this._switched };
     this._config = config;
     const name = config.theme || "industrial";
     if (!THEMES[name]) return this._waitForTheme(name);
@@ -1017,7 +1033,7 @@ class PipeworksCard extends HTMLElement {
       if (ev.detail !== name) return;
       window.removeEventListener("pipeworks-theme", this._themeListener);
       this._themeListener = null;
-      this.setConfig(this._config);
+      this.setConfig(this._userConfig);
     };
     window.addEventListener("pipeworks-theme", this._themeListener);
     if (bundled) {
@@ -1072,7 +1088,8 @@ class PipeworksCard extends HTMLElement {
     // scrolling; the main SVG then starts below it
     const sh = cfg.sticky_header ? P(cfg.sticky_header + mg.top) : 0;
     const head = sh ? `<svg class="pw-sticky" viewBox="0 0 ${P(OW)} ${sh}" xmlns="http://www.w3.org/2000/svg">${body}</svg>` : "";
-    root.innerHTML = `<style>${this._theme.css}</style><ha-card${sh ? ' class="pw-has-sticky"' : ""}>${head}<svg class="pw-main" viewBox="0 ${sh} ${P(OW)} ${P(OH) - sh}"${cfg.max_height ? ` style="max-height: ${cfg.max_height}"` : ""} xmlns="http://www.w3.org/2000/svg">${body}</svg></ha-card>`;
+    const sw = cfg.theme_switcher ? `<button class="pw-switch" title="Next theme">◐ ${esc(cfg.theme || "industrial")}</button>` : "";
+    root.innerHTML = `<style>${this._theme.css}</style><ha-card${sh ? ' class="pw-has-sticky"' : ""}>${sw}${head}<svg class="pw-main" viewBox="0 ${sh} ${P(OW)} ${P(OH) - sh}"${cfg.max_height ? ` style="max-height: ${cfg.max_height}"` : ""} xmlns="http://www.w3.org/2000/svg">${body}</svg></ha-card>`;
     this._svg = root.querySelector("svg.pw-main");
     this._els = {};
     root.querySelectorAll("[data-b]").forEach((el) => {
@@ -1081,6 +1098,11 @@ class PipeworksCard extends HTMLElement {
     if (!this._clickBound) {
       this._clickBound = true;
       root.addEventListener("click", (ev) => {
+        if (ev.target.closest(".pw-switch")) {
+          const cur = SWITCH_THEMES.indexOf(this._config.theme || "industrial");
+          this._switched = SWITCH_THEMES[(cur + 1) % SWITCH_THEMES.length];
+          return this.setConfig(this._userConfig);
+        }
         // A component's own tap_action wins over the values and charts inside it
         const act = ev.target.closest("[data-act]")?.getAttribute("data-act");
         if (act) return this._action(this._comps[act]);

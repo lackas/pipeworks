@@ -19,6 +19,8 @@ r examples/starship-heat-pump.yaml $G/own-starship.png
 r examples/starship-heat-pump.yaml $G/own-starship-light.png --dark false
 r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint.png
 r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint-light.png --dark false
+r "$(themed kraftwerk examples/heat-pump-well.yaml)" $G/own-kraftwerk.png
+r "$(themed kraftwerk examples/heat-pump-well.yaml)" $G/own-kraftwerk-light.png --dark false
 r examples/water-laundry.yaml $G/own-water-laundry.png --width 1000
 r examples/water-laundry.yaml $G/own-water-laundry-light.png --width 1000 --dark false
 r examples/pv-battery-wallbox.yaml $G/own-energy.png --width 1140

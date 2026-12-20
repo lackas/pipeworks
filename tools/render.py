@@ -84,7 +84,7 @@ def main():
     w = a.width
     # The themes' web fonts must be loaded before the card draws, or the screenshot uses wider fallbacks
     fonts = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700'
-             '&family=Cinzel:wght@700&family=Special+Elite&family=Architects+Daughter&display=block">')
+             '&family=Cinzel:wght@700&family=Special+Elite&family=Architects+Daughter&family=Barlow+Condensed:wght@500;600&family=Share+Tech+Mono&display=block">')
     html = f"""<!doctype html><html><head>{fonts}</head><body style="background:{"#111" if a.dark == "true" else "#fafafa"};margin:0;width:{w}px">
 <script>class HaCard extends HTMLElement{{}};customElements.define('ha-card',HaCard);</script>
 <script type="module" src="{(ROOT / 'dist' / 'pipeworks-card.js').as_uri()}"></script>{extra}
@@ -92,7 +92,7 @@ def main():
 <pre id=err style="color:red"></pre>
 <script type="module">
 try {{
-await Promise.all(['400 20px Antonio', '700 20px Antonio', '700 20px Cinzel', '20px "Special Elite"', '20px "Architects Daughter"'].map((f) => document.fonts.load(f)));
+await Promise.all(['400 20px Antonio', '700 20px Antonio', '700 20px Cinzel', '20px "Special Elite"', '20px "Architects Daughter"', '600 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '20px "Share Tech Mono"'].map((f) => document.fonts.load(f)));
 const c=document.getElementById('c');
 c.setConfig({json.dumps(cfg)});
 const H={json.dumps(hist)};
