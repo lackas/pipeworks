@@ -80,9 +80,19 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 ha-card.pw-has-sticky { overflow: clip; }
 ha-card { position: relative; }
 .pw-switches { position: absolute; top: 6px; left: 6px; z-index: 3; display: flex; gap: 4px; }
-.pw-switch, .pw-mode { font: 11px/1 var(--pw-font); padding: 4px 8px; border-radius: 10px; color: var(--pw-text);
+.pw-switch, .pw-mode, .pw-fs { font: 11px/1 var(--pw-font); padding: 4px 8px; border-radius: 10px; color: var(--pw-text);
   background: var(--pw-panel); border: 1px solid var(--pw-frame); opacity: .55; cursor: pointer; white-space: nowrap; }
-.pw-switch:hover, .pw-mode:hover { opacity: 1; }
+.pw-switch:hover, .pw-mode:hover, .pw-fs:hover { opacity: 1; }
+/* fullscreen: the card lies over the whole view, the diagram fills it and pinch zoom uses all of it */
+ha-card.pw-full { position: fixed; inset: 0; z-index: 9; border-radius: 0; border: none; box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.pw-switches.at-top_right, .pw-switches.at-bottom_right { left: auto; right: 6px; }
+.pw-switches.at-bottom_left, .pw-switches.at-bottom_right { top: auto; bottom: 6px; }
+.pw-full .pw-switches { top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); }
+.pw-full .pw-switches.at-top_right, .pw-full .pw-switches.at-bottom_right { left: auto; right: calc(6px + env(safe-area-inset-right)); }
+.pw-full .pw-switches.at-bottom_left, .pw-full .pw-switches.at-bottom_right { top: auto; bottom: calc(6px + env(safe-area-inset-bottom)); }
+.pw-full svg.pw-main { width: 100%; height: 100%; max-height: none !important; touch-action: none; }
+.pw-full .pw-sticky { display: none; }
 .pw-sticky { position: sticky; top: var(--header-height, 56px); z-index: 2; background: var(--pw-bg); border-bottom: 1px solid var(--pw-divider); }
 `;
 
@@ -836,6 +846,12 @@ function validate(cfg) {
   if (cfg.mode !== undefined && !["auto", "light", "dark"].includes(cfg.mode)) fail("mode", "use auto, light or dark");
   if (cfg.sticky_header !== undefined && !(isNum(cfg.sticky_header) && cfg.sticky_header > 0)) fail("sticky_header", "height of the top band in grid units, e.g. 2.5");
   if (cfg.theme_switcher !== undefined && typeof cfg.theme_switcher !== "boolean") fail("theme_switcher", "use true or false");
+  if (cfg.buttons !== undefined && (!Array.isArray(cfg.buttons) || cfg.buttons.some((b) => !["theme", "mode", "fullscreen"].includes(b)))) {
+    fail("buttons", "use a list of theme, mode and fullscreen");
+  }
+  if (cfg.buttons_position !== undefined && !["top_left", "top_right", "bottom_left", "bottom_right"].includes(cfg.buttons_position)) {
+    fail("buttons_position", "use top_left, top_right, bottom_left or bottom_right");
+  }
   if (cfg.time_format !== undefined && !["24h", "12h"].includes(cfg.time_format)) fail("time_format", "use 24h or 12h");
   if (cfg.max_height !== undefined && !/^(\d+(\.\d+)?(px|vh|em|rem|%)|calc\([\d\s.a-z%+*\/-]+\))$/.test(String(cfg.max_height))) {
     fail("max_height", "use a CSS length such as 80vh, 600px or calc(100vh - 120px)");
@@ -1093,9 +1109,17 @@ class PipeworksCard extends HTMLElement {
     // scrolling; the main SVG then starts below it
     const sh = cfg.sticky_header ? P(cfg.sticky_header + mg.top) : 0;
     const head = sh ? `<svg class="pw-sticky" viewBox="0 0 ${P(OW)} ${sh}" xmlns="http://www.w3.org/2000/svg">${body}</svg>` : "";
-    const sw = cfg.theme_switcher ? `<div class="pw-switches"><button class="pw-switch" title="Next theme">${esc(cfg.theme || "industrial")}</button>` +
-      `<button class="pw-mode" title="Light or dark"></button></div>` : "";
-    root.innerHTML = `<style>${this._theme.css}</style><ha-card${sh ? ' class="pw-has-sticky"' : ""}>${sw}${head}<svg class="pw-main" viewBox="0 ${sh} ${P(OW)} ${P(OH) - sh}"${cfg.max_height ? ` style="max-height: ${cfg.max_height}"` : ""} xmlns="http://www.w3.org/2000/svg">${body}</svg></ha-card>`;
+    // theme_switcher: true is the short form of buttons: [theme, mode]
+    const buttons = cfg.buttons || (cfg.theme_switcher ? ["theme", "mode"] : []);
+    const fs = buttons.includes("fullscreen") && this._full;
+    const btn = {
+      theme: `<button class="pw-switch" title="Next theme">${esc(cfg.theme || "industrial")}</button>`,
+      mode: '<button class="pw-mode" title="Light or dark"></button>',
+      fullscreen: `<button class="pw-fs" title="${fs ? "Close" : "Fullscreen"}">${fs ? "✕" : "⛶"}</button>`,
+    };
+    const sw = buttons.length ? `<div class="pw-switches at-${cfg.buttons_position || "top_left"}">${buttons.map((b) => btn[b]).join("")}</div>` : "";
+    const cls = [sh && "pw-has-sticky", fs && "pw-full"].filter(Boolean).join(" ");
+    root.innerHTML = `<style>${this._theme.css}</style><ha-card${cls ? ` class="${cls}"` : ""}>${sw}${head}<svg class="pw-main" viewBox="${fs ? `0 0 ${P(OW)} ${P(OH)}` : `0 ${sh} ${P(OW)} ${P(OH) - sh}`}"${cfg.max_height ? ` style="max-height: ${cfg.max_height}"` : ""} xmlns="http://www.w3.org/2000/svg">${body}</svg></ha-card>`;
     this._svg = root.querySelector("svg.pw-main");
     this._els = {};
     root.querySelectorAll("[data-b]").forEach((el) => {
@@ -1107,6 +1131,10 @@ class PipeworksCard extends HTMLElement {
         if (ev.target.closest(".pw-mode")) {
           this._modeSwitched = this.getAttribute("mode") === "dark" ? "light" : "dark";
           return this._applyMode();
+        }
+        if (ev.target.closest(".pw-fs")) {
+          this._full = !this._full;
+          return this._build();
         }
         if (ev.target.closest(".pw-switch")) {
           const cur = SWITCH_THEMES.indexOf(this._config.theme || "industrial");
@@ -1120,7 +1148,7 @@ class PipeworksCard extends HTMLElement {
         if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
       });
     }
-    this._zoom(this._svg);
+    this._zoom(this._svg, fs);
     // Chart tooltip: values of every series at the time under the pointer
     this._svg.addEventListener("pointermove", (ev) => this._tip(ev));
     this._svg.addEventListener("pointerleave", () => this._svg.querySelectorAll(".pw-tip").forEach((t) => (t.innerHTML = "")));
@@ -1136,7 +1164,7 @@ class PipeworksCard extends HTMLElement {
 
   // mode: auto follows HA (hass.themes.darkMode, which also resolves HA's own "auto"), or forced
   _applyMode() {
-    // The light/dark button of theme_switcher overrides the config for this view only
+    // The light/dark button overrides the config for this view only
     const forced = this._modeSwitched || this._config?.mode;
     const dark = forced === "light" ? false : forced === "dark" ? true : this._hass?.themes?.darkMode ?? true;
     const mode = dark ? "dark" : "light";
@@ -1857,17 +1885,32 @@ class PipeworksCard extends HTMLElement {
 
   // The HA app blocks browser zoom, so pinch and pan act on the viewBox.
   // Unzoomed, one finger keeps scrolling the page; double tap resets.
-  _zoom(svg) {
+  // In fullscreen the view takes the shape of the screen, so zooming in uses all of it.
+  _zoom(svg, full) {
     const [bx, by, bw, bh] = svg.getAttribute("viewBox").split(" ").map(Number);
     let vb = { x: bx, y: by, w: bw, h: bh };
     let start = null;
     let lastTap = 0;
+    // Height per width of the visible area, and the width that shows the whole diagram
+    const ar = () => {
+      const r = svg.getBoundingClientRect();
+      return full && r.width && r.height ? r.height / r.width : bh / bw;
+    };
+    const fit = () => Math.max(bw, bh / ar());
     const set = (v) => {
-      const w = Math.min(bw, Math.max(bw / 5, v.w));
-      const h = (w * bh) / bw;
-      vb = { w, h, x: Math.min(bx + bw - w, Math.max(bx, v.x)), y: Math.min(by + bh - h, Math.max(by, v.y)) };
+      const w = Math.min(fit(), Math.max(bw / 5, v.w));
+      const h = w * ar();
+      const clamp = (p, lo, size, view) => (view >= size ? lo + (size - view) / 2 : Math.min(lo + size - view, Math.max(lo, p)));
+      vb = { w, h, x: clamp(v.x, bx, bw, w), y: clamp(v.y, by, bh, h) };
       svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     };
+    const reset = () => set({ x: bx, y: by, w: Infinity });
+    if (full) {
+      reset();
+      window.removeEventListener("resize", this._onResize);
+      this._onResize = () => this._svg === svg && reset();
+      window.addEventListener("resize", this._onResize);
+    }
     const mid = (t) => ({
       x: t.length > 1 ? (t[0].clientX + t[1].clientX) / 2 : t[0].clientX,
       y: t.length > 1 ? (t[0].clientY + t[1].clientY) / 2 : t[0].clientY,
@@ -1885,13 +1928,12 @@ class PipeworksCard extends HTMLElement {
     svg.addEventListener("touchmove", (ev) => {
       if (!start) return;
       const two = ev.touches.length > 1 && start.d;
-      if (!two && start.vb.w >= bw) return;
+      if (!two && !full && start.vb.w >= fit()) return;
       ev.preventDefault();
       const { r } = start;
       const m = mid(ev.touches);
       const w = two ? (start.vb.w * start.d) / dist(ev.touches) : start.vb.w;
-      const h = (w * bh) / bw;
-      set({ w, x: start.px - ((m.x - r.left) / r.width) * w, y: start.py - ((m.y - r.top) / r.height) * h });
+      set({ w, x: start.px - ((m.x - r.left) / r.width) * w, y: start.py - ((m.y - r.top) / r.height) * w * ar() });
     }, { passive: false });
     svg.addEventListener("touchend", (ev) => {
       if (ev.touches.length) {
@@ -1899,7 +1941,7 @@ class PipeworksCard extends HTMLElement {
         return;
       }
       const now = Date.now();
-      if (now - lastTap < 300 && ev.changedTouches.length === 1) set({ x: bx, y: by, w: bw });
+      if (now - lastTap < 300 && ev.changedTouches.length === 1) reset();
       lastTap = now;
       start = null;
     });

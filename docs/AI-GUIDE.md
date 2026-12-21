@@ -229,9 +229,12 @@ first use. In starship the card title sits in
 the top frame bar, so keep it short (one or two words). In blueprint it sits in the title block
 in the bottom margin.
 `mode: auto` (default) follows Home Assistant's dark mode, `mode: light` or `mode: dark` forces one.
-`theme_switcher: true` shows two small buttons in the top left corner, one cycles through the
-built-in themes, the other switches between light and dark, for demos; the saved config keeps its
-theme and mode.
+`buttons: [theme, mode, fullscreen]` shows small buttons, any of them in the order listed: `theme`
+cycles through the built-in themes, `mode` switches between light and dark, both without changing
+the saved config; `fullscreen` lays the diagram over the whole screen, where pinch zoom uses all of
+it (useful on phones). `buttons_position` puts them `top_left` (default), `top_right`, `bottom_left`
+or `bottom_right`; pick a corner without values. `theme_switcher: true` is short for
+`buttons: [theme, mode]`.
 
 Colours and sizes are CSS variables and can be changed per card. Flat keys apply to both modes,
 `light:` and `dark:` hold per-mode values:
