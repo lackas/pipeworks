@@ -3,15 +3,15 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.17.0";
+const VERSION = "0.18.0";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use with the card's own
 // cache key (the resource's ?v=), so a redeploy also reaches the themes
-const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js", kraftwerk: "themes/kraftwerk.js" };
+const THEME_FILES = { steampunk: "themes/steampunk.js", starship: "themes/starship.js", blueprint: "themes/blueprint.js", kraftwerk: "themes/kraftwerk.js", terminal: "themes/terminal.js", candy: "themes/candy.js" };
 const BASE_URL = import.meta.url;
 // theme_switcher: the themes a click cycles through
-const SWITCH_THEMES = ["industrial", "neon", "steampunk", "starship", "blueprint", "kraftwerk"];
+const SWITCH_THEMES = ["industrial", "neon", "steampunk", "starship", "blueprint", "kraftwerk", "terminal", "candy"];
 const ON_STATES = new Set(["on", "true", "open", "home", "heat", "heating", "charging", "running", "active"]);
 const NO_VALUE = new Set(["unavailable", "unknown", "none", ""]);
 

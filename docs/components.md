@@ -28,3 +28,11 @@ and are shown in the [README](../README.md) instead.
 ## Kraftwerk
 
 <img src="gallery/components-kraftwerk.png" width="49%"> <img src="gallery/components-kraftwerk-light.png" width="49%">
+
+## Terminal
+
+<img src="gallery/components-terminal.png" width="49%"> <img src="gallery/components-terminal-light.png" width="49%">
+
+## Candy
+
+<img src="gallery/components-candy.png" width="49%"> <img src="gallery/components-candy-light.png" width="49%">

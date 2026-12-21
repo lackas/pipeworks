@@ -13,7 +13,7 @@ title: HEATING          # optional, drawn top left
 size: [55, 33]          # canvas in grid units
 max_height: calc(100vh - 120px)   # optional: shrink to fit the screen height
 sticky_header: 2.4       # optional: keep the top band (title, legend) visible while scrolling a tall card
-theme: industrial       # optional: industrial, neon, steampunk, starship, blueprint, kraftwerk
+theme: industrial       # optional: industrial, neon, steampunk, starship, blueprint, kraftwerk, terminal, candy
 components:             # everything that is drawn, each with id, type, at
   - { id: buffer, type: tank, at: [27, 9], title: BUFFER, main: sensor.buffer_temperature }
 pipes:                  # connections between component ports
@@ -224,8 +224,9 @@ known state.
 drawings (brass, copper, rivets, manometers), `theme: starship` a starship-console look with an
 elbowed frame around the diagram, `theme: blueprint` a technical drawing on blueprint paper with a
 title block, `theme: kraftwerk` a 1970s power-plant control room (mosaic wall, red lamp = running,
-green = off, tanks fill up towards their target temperature); these four are loaded by the card on
-first use. In starship the card title sits in
+green = off, tanks fill up towards their target temperature), `theme: terminal` a text terminal
+(green phosphor in dark mode, Solarized Light in light mode, the title as a prompt) and
+`theme: candy` pastel sweets; these six are loaded by the card on first use. In starship the card title sits in
 the top frame bar, so keep it short (one or two words). In blueprint it sits in the title block
 in the bottom margin.
 `mode: auto` (default) follows Home Assistant's dark mode, `mode: light` or `mode: dark` forces one.

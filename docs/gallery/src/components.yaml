@@ -15,6 +15,7 @@ components:
     at: [12, 1]
     size: [12, 15]
     title: heat_pump
+    ports: { source_in: "left:8", source_out: "left:10", return: "right:12" }
     running: binary_sensor.on
     main: { label: Heat, entity: sensor.heat, decimals: 1 }
     values:
@@ -61,7 +62,7 @@ components:
   - { id: divider, type: divider, at: [51, 15], size: [11, 0] }
   - id: pv
     type: pv
-    at: [1, 19]
+    at: [1, 19.2]
     title: pv
     running: binary_sensor.on
     main: sensor.pv
@@ -72,7 +73,7 @@ components:
     main: sensor.grid
   - id: house
     type: house
-    at: [16, 19]
+    at: [16, 18.4]
     title: house
     running: binary_sensor.on
     main: sensor.house
@@ -85,14 +86,14 @@ components:
     main: sensor.battery_power
   - id: hpu
     type: heat_pump_unit
-    at: [30, 19]
+    at: [30, 19.1]
     size: [6.8, 6]
     title: heat_pump_unit
     running: binary_sensor.on
     main: sensor.power
   - id: wallbox
     type: wallbox
-    at: [38, 19]
+    at: [38, 19.2]
     size: [9, 6]
     title: wallbox
     connected: binary_sensor.on
@@ -115,7 +116,7 @@ pipes:
   - { from: pump.right, to: valve.left, medium: warm, flow: binary_sensor.on }
   - { from: valve.right, to: valve3.left, medium: warm, flow: binary_sensor.on }
   - { from: valve3.right, to: junction.left, medium: warm, flow: binary_sensor.on }
-  - { from: valve3.top, to: box.bottom:5, medium: warm }
+  - { from: valve3.top, to: box.bottom:7, medium: warm }
   - { from: pv.right, to: grid.left, medium: power, flow: binary_sensor.on }
   - { from: grid.right, to: house.left, medium: power, flow: binary_sensor.on }
   - { from: house.right, to: battery.left, medium: power, flow: binary_sensor.on }

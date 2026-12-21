@@ -21,6 +21,10 @@ r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint.png
 r "$(themed blueprint examples/heat-pump-well.yaml)" $G/own-blueprint-light.png --dark false
 r "$(themed kraftwerk examples/heat-pump-well.yaml)" $G/own-kraftwerk.png
 r "$(themed kraftwerk examples/heat-pump-well.yaml)" $G/own-kraftwerk-light.png --dark false
+r "$(themed terminal examples/heat-pump-well.yaml)" $G/own-terminal.png
+r "$(themed terminal examples/heat-pump-well.yaml)" $G/own-terminal-light.png --dark false
+r "$(themed candy examples/heat-pump-well.yaml)" $G/own-candy.png
+r "$(themed candy examples/heat-pump-well.yaml)" $G/own-candy-light.png --dark false
 r examples/water-laundry.yaml $G/own-water-laundry.png --width 1000
 r examples/water-laundry.yaml $G/own-water-laundry-light.png --width 1000 --dark false
 r examples/pv-battery-wallbox.yaml $G/own-energy.png --width 1140
@@ -37,7 +41,7 @@ for t in steampunk:false starship:true; do
 done
 # Component sheets for docs/components.md, made-up states
 C=$G/src/components
-for t in industrial neon steampunk starship blueprint kraftwerk; do
+for t in industrial neon steampunk starship blueprint kraftwerk terminal candy; do
   r "$(themed $t $C.yaml)" $G/components-$t.png --states $C.csv --width 1100
   r "$(themed $t $C.yaml)" $G/components-$t-light.png --states $C.csv --width 1100 --dark false
 done

@@ -55,9 +55,13 @@ blueprint paper with hatched tanks and a title block:
 <p><img src="docs/gallery/own-starship-light.png" width="24.9%" alt="Starship, light"> <img src="docs/gallery/own-starship.png" width="24.9%" alt="Starship, dark"> <img src="docs/gallery/own-blueprint-light.png" width="23.6%" alt="Blueprint, light"> <img src="docs/gallery/own-blueprint.png" width="23.6%" alt="Blueprint, dark"></p>
 
 Kraftwerk, a 1970s power-plant control room with a mosaic wall, red lamps for running and green
-for off:
+for off, and terminal, a green phosphor screen in the dark and Solarized Light in the light:
 
-<p><img src="docs/gallery/own-kraftwerk-light.png" width="23.9%" alt="Kraftwerk, light"> <img src="docs/gallery/own-kraftwerk.png" width="23.9%" alt="Kraftwerk, dark"></p>
+<p><img src="docs/gallery/own-kraftwerk-light.png" width="24.3%" alt="Kraftwerk, light"> <img src="docs/gallery/own-kraftwerk.png" width="24.3%" alt="Kraftwerk, dark"> <img src="docs/gallery/own-terminal-light.png" width="24.7%" alt="Terminal, light"> <img src="docs/gallery/own-terminal.png" width="24.7%" alt="Terminal, dark"></p>
+
+Candy, pastel sweets with candy-cane pipes, a gingerbread house and lemonade in the well:
+
+<p><img src="docs/gallery/own-candy-light.png" width="24.7%" alt="Candy, light"> <img src="docs/gallery/own-candy.png" width="24.7%" alt="Candy, dark"></p>
 
 ## Other plants
 
