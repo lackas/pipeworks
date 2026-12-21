@@ -33,6 +33,7 @@ Home Assistant or is set with `mode`. Shown with live data from a ground-water h
 `buttons: [theme, mode, fullscreen]`: small buttons in the top left corner then cycle through the
 themes, switch between light and dark, and show the diagram fullscreen with pinch zoom, without
 changing the saved config. `buttons_position: bottom_right` moves them to another corner.
+Every component in every theme: [docs/components.md](docs/components.md).
 
 ### Industrial
 

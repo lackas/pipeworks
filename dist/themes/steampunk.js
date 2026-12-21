@@ -8,7 +8,7 @@
     console.error("steampunk theme: load pipeworks-card first");
     return;
   }
-  const { P, esc, boxBody, gaugeGeometry, gaugeSpec, asSpec } = PD.helpers;
+  const { P, esc, boxBody, gaugeGeometry, gaugeSpec, asSpec, gaugeBands } = PD.helpers;
   const G = PD.grid;
   const INK = "#2b1a08";
 
@@ -223,6 +223,8 @@
     const pt = (a, rr) => `${(cx + rr * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(cy - rr * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
     let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#sp-brass)" stroke="#4a3410"/>`;
     s += `<circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="url(#sp-face)" stroke="#6b4f1d"/>`;
+    // Coloured zones painted on the face inside the scale, like a real manometer's red zone
+    if (c.bands) s += gaugeBands(c, cx, cy, r - 12, 5);
     const n = c.ticks ?? 4;
     for (let i = 0; i <= n * 2; i++) {
       const a = -120 + (240 * i) / (n * 2);

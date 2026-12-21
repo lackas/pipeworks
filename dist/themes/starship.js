@@ -9,7 +9,7 @@
     console.error("starship theme: load pipeworks-card first");
     return;
   }
-  const { P, esc, boxBody, gaugeGeometry, gaugeSpec, asSpec } = PW.helpers;
+  const { P, esc, boxBody, gaugeGeometry, gaugeSpec, asSpec, bandAt } = PW.helpers;
   const G = PW.grid;
 
   // Deterministic "registry numbers" for the side blocks, from the title
@@ -137,7 +137,7 @@
     for (let i = 0; i < n; i++) {
       const a0 = -120 + (240 * i) / n + 2, a1 = -120 + (240 * (i + 1)) / n - 2;
       const [x0, y0] = pt(a0, r - 4), [x1, y1] = pt(a1, r - 4);
-      s += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r - 4} ${r - 4} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="ss-seg" style="stroke: ${i < n * 0.7 ? "var(--pw-ss-c4)" : i < n * 0.9 ? "var(--pw-warm)" : "var(--pw-hot)"}"/>`;
+      s += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r - 4} ${r - 4} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="ss-seg" style="stroke: ${(c.bands && bandAt(c, g.min + ((i + 0.5) / n) * (g.max - g.min))) || (i < n * 0.7 ? "var(--pw-ss-c4)" : i < n * 0.9 ? "var(--pw-warm)" : "var(--pw-hot)")}"/>`;
     }
     s += `<g ${ctx.bind("needle", gaugeSpec(c), g)}><rect x="${cx - 3}" y="${cy - r - 3}" width="6" height="16" rx="3" class="ss-pointer"/></g>`;
     s += ctx.text(asSpec(c.value), w / 2, (cy + 5) / G, "value", "middle");

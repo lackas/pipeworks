@@ -105,6 +105,7 @@ const THEMES = {
       font: '"Roboto Mono", "SF Mono", Menlo, Consolas, monospace',
       "pipe-width": "7px", "flow-width": "3px", "flow-dash": "10 14", "flow-offset": "-24",
       "flow-speed": "1s", "wire-width": "3px", "wire-dash": "2 10",
+      "band-green": "#43a047", "band-yellow": "#ffa000", "band-red": "#e53935",
     },
     dark: {
       bg: "#0b1622", panel: "#0f1f30", frame: "#2a4a6b", divider: "#1d3550", "card-border": "1px solid #1d3550",
@@ -656,7 +657,8 @@ define("gauge", {
     const { cx, cy, r } = g;
     const pt = (a, rr) => `${(cx + rr * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(cy - rr * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
     let s = `<circle class="symbol" cx="${cx}" cy="${cy}" r="${r}"/>`;
-    s += `<path d="M${pt(-120, r - 6)} A${r - 6} ${r - 6} 0 1 1 ${pt(120, r - 6)}" fill="none" style="stroke: var(--pw-frame)" stroke-width="4"/>`;
+    s += c.bands ? gaugeBands(c, cx, cy, r - 6, 6)
+      : `<path d="M${pt(-120, r - 6)} A${r - 6} ${r - 6} 0 1 1 ${pt(120, r - 6)}" fill="none" style="stroke: var(--pw-frame)" stroke-width="4"/>`;
     const n = c.ticks ?? 4;
     for (let i = 0; i <= n; i++) {
       const a = -120 + (240 * i) / n;
@@ -676,6 +678,27 @@ function gaugeGeometry(c) {
 }
 
 const gaugeSpec = (c) => ({ ...asSpec(c.value), _min: c.min ?? 0, _max: c.max ?? 100 });
+
+// bands: [[from, colour], ...] colour the scale like Home Assistant's gauge, each band up to the
+// next one's start. green, yellow and red are theme colours, anything else is a CSS colour.
+const bandColor = (col) => (["green", "yellow", "red"].includes(col) ? `var(--pw-band-${col})` : col);
+const bandAt = (c, v) => {
+  let col = null;
+  for (const [from, b] of c.bands || []) if (v >= from) col = bandColor(b);
+  return col;
+};
+
+// Arcs of the bands at radius rr; the scale runs over sweep degrees centred on the top
+function gaugeBands(c, cx, cy, rr, width, sweep = 240, cls = "pw-band") {
+  const lo = c.min ?? 0, hi = c.max ?? 100;
+  const ang = (v) => -sweep / 2 + (sweep * (Math.min(hi, Math.max(lo, v)) - lo)) / (hi - lo);
+  const pt = (a) => `${(cx + rr * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(cy - rr * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
+  return c.bands.map(([from, col], i) => {
+    const a0 = ang(from), a1 = ang(c.bands[i + 1]?.[0] ?? hi);
+    if (a1 <= a0) return "";
+    return `<path class="${cls}" d="M${pt(a0)} A${rr} ${rr} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(a1)}" style="fill: none; stroke: ${esc(bandColor(col))}; stroke-width: ${width}px"/>`;
+  }).join("");
+}
 
 // Panel with a title for the data components below
 const panelFrame = (c) => `<rect class="frame" width="${P(c.size[0])}" height="${P(c.size[1])}" rx="8"/>` +
@@ -810,7 +833,7 @@ const HELPERS = {
   P, esc, asSpec, boxBody, symbolLayout, pipe,
   // Draw a built-in component, for themes that decorate rather than replace a symbol
   base: (type, c, ctx) => COMPONENTS[type].draw(c, ctx),
-  valvePort, gaugeGeometry, gaugeSpec,
+  valvePort, gaugeGeometry, gaugeSpec, gaugeBands, bandAt,
 };
 
 // Shadow DOM cannot load web fonts itself; a stylesheet link in the document makes them usable
@@ -922,6 +945,10 @@ function validate(cfg) {
       spec(`${where}.value`, c.value);
       if (c.value === undefined) fail(where, "value is required");
       if (!isNum(c.min ?? 0) || !isNum(c.max ?? 100) || (c.min ?? 0) >= (c.max ?? 100)) fail(where, "min and max must be numbers, min below max");
+      const okBand = (b, i, all) => Array.isArray(b) && b.length === 2 && isNum(b[0]) && typeof b[1] === "string" && /^[#\w(),.% -]+$/.test(b[1]) && (!i || b[0] > all[i - 1][0]);
+      if (c.bands !== undefined && !(Array.isArray(c.bands) && c.bands.every(okBand))) {
+        fail(where, "bands is a list of [from, colour] in rising order, e.g. [[0, green], [3000, yellow], [6000, red]]");
+      }
     }
     if (!c || !ID_RE.test(String(c.id ?? ""))) fail(where, "id is required (letters, digits, _ and -)");
     if (ids.has(c.id)) fail(where, "duplicate id");
@@ -1867,9 +1894,9 @@ class PipeworksCard extends HTMLElement {
         els.forEach((el) => (el.innerHTML = this._chart(s)));
       } else if (b.kind === "needle") {
         const v = this._num(s.entity, s.attribute) * (s.scale ?? 1);
-        const { cx, cy } = s._extra;
+        const { cx, cy, sweep = 240 } = s._extra;
         const f = Number.isFinite(v) ? Math.min(1, Math.max(0, (v - s._min) / (s._max - s._min))) : 0;
-        els.forEach((el) => el.setAttribute("transform", `rotate(${(-120 + 240 * f).toFixed(1)} ${cx} ${cy})`));
+        els.forEach((el) => el.setAttribute("transform", `rotate(${(-sweep / 2 + sweep * f).toFixed(1)} ${cx} ${cy})`));
       } else if (b.kind === "level") {
         // min/max (number or value spec) turn any value into a percentage, e.g. a temperature up to its target
         const bound = (m, d) => (m === undefined ? d : typeof m === "number" ? m : this._num(asSpec(m).entity, asSpec(m).attribute));

@@ -72,6 +72,29 @@
       (two ? ctx.text(PW.helpers.asSpec(c.sub), tx, gh / 2 + 0.85, "small", "middle") : "");
   };
 
+  // Gauge as a drawn dial: centre lines, a scale between two arcs, hatched bands and a needle
+  // drawn as a dimension arrow
+  const gauge = (c, ctx) => {
+    const [w, h] = c.size;
+    const g = PW.helpers.gaugeGeometry(c);
+    const { cx, cy, r } = g;
+    const pt = (a, rr) => `${(cx + rr * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(cy - rr * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
+    const arc = (rr) => `<path class="bp-scale" d="M${pt(-120, rr)} A${rr} ${rr} 0 1 1 ${pt(120, rr)}"/>`;
+    let s = `<path class="bp-center" d="M${cx - r - 3} ${cy} H${cx + r + 3} M${cx} ${cy - r - 3} V${cy + r + 3}"/>`;
+    if (c.bands) s += PW.helpers.gaugeBands(c, cx, cy, r - 5.5, 7, 240, "pw-band bp-hatched");
+    s += arc(r - 2) + arc(r - 9);
+    const n = (c.ticks ?? 4) * 2;
+    for (let i = 0; i <= n; i++) {
+      const a = -120 + (240 * i) / n;
+      s += `<path class="bp-scale" d="M${pt(a, r - 2)} L${pt(a, i % 2 ? r - 9 : r - 14)}"/>`;
+    }
+    s += `<g ${ctx.bind("needle", PW.helpers.gaugeSpec(c), g)}><path class="glyph-line bp-needle" d="M${cx} ${cy + 6} V${cy - r + 13} M${cx - 3.5} ${cy - r + 21} L${cx} ${cy - r + 13} L${cx + 3.5} ${cy - r + 21}"/></g>`;
+    s += `<circle class="bp-hub" cx="${cx}" cy="${cy}" r="3"/>`;
+    s += ctx.text(PW.helpers.asSpec(c.value), w / 2, (cy + r * 0.62) / G, "small", "middle");
+    if (c.label) s += `<text class="label" x="${P(w / 2)}" y="${P(h - 0.2)}" text-anchor="middle">${esc(c.label)}</text>`;
+    return s;
+  };
+
   PW.registerTheme("blueprint", {
     extends: "industrial",
     label: "Blueprint",
@@ -91,7 +114,7 @@
       "ok-glow": "none", "warn-glow": "none",
       hot: "#ffb3a6", warm: "#ffe08a", cold: "#a8d8ff", brine: "#a6f0dc", water: "#c8ecff",
       power: "#fff4a8", gas: "#e3c2ff", air: "#d8e6f5",
-      "fill-opacity": ".35", "bp-grid": "#ffffff",
+      "fill-opacity": ".35", "bp-grid": "#ffffff", "band-green": "#b8f5a0", "band-yellow": "#ffe08a", "band-red": "#ff9a8a",
     },
     light: {
       bg: "#f6f4ec", panel: "#f6f4ec", frame: "#1f4e8c", divider: "#7f9cc4", "card-border": "none",
@@ -100,7 +123,7 @@
       "ok-glow": "none", "warn-glow": "none",
       hot: "#d9534f", warm: "#e08e0b", cold: "#2f74c0", brine: "#1d9a86", water: "#3a9ad9",
       power: "#c9a000", gas: "#8e5cc4", air: "#7d91a6",
-      "fill-opacity": ".25", "bp-grid": "#1f4e8c",
+      "fill-opacity": ".25", "bp-grid": "#1f4e8c", "band-green": "#2e8b57", "band-yellow": "#e08e0b", "band-red": "#c0392b",
     },
     defs,
     css: `
@@ -119,14 +142,18 @@
 .bp-core { fill: none; stroke: var(--pw-bg); stroke-width: calc(var(--pw-pipe-width) - 3.4px); stroke-linejoin: miter; }
 .comp.on > .frame { stroke-width: 2.4; }
 .led { stroke: var(--pw-frame); stroke-width: 1; }
-.fill, .level { mask: url(#bp-hatch-mask); opacity: 1; }
+.fill, .level, .bp-hatched { mask: url(#bp-hatch-mask); opacity: 1; }
+.bp-scale { fill: none; stroke: var(--pw-frame); stroke-width: 1.2; }
+.bp-center { fill: none; stroke: var(--pw-label); stroke-width: .8; stroke-dasharray: 10 3 2 3; opacity: .7; }
+.bp-needle { stroke-width: 1.6; }
+.bp-hub { fill: var(--pw-bg); stroke: var(--pw-frame); stroke-width: 1.4; }
 .pw-rise { fill-opacity: 1; stroke: var(--pw-frame); stroke-width: 2; }
 .bp-closed { display: none; } .on .bp-closed { display: inline; } .on .bp-open { display: none; }
 .t-button.click:hover > .btn { stroke: var(--pw-hover); }
 .click:active .bp-closed { display: inline; } .click:active .bp-open { display: none; } .t-button.click:active { filter: none; }
 .t-tank text, .t-well text { paint-order: stroke; stroke: var(--pw-bg); stroke-width: 6px; stroke-linejoin: round; }`,
     temperature: [[20, "#a8d8ff"], [40, "#ffe08a"], [60, "#ffb3a6"]],
-    symbols: { button },
+    symbols: { button, gauge },
     chrome,
     pipe,
   });

@@ -1,0 +1,123 @@
+# Source of the component sheets in docs/components.md (made-up states in components.csv)
+type: custom:pipeworks-card
+size: [64, 27]
+components:
+  - id: well
+    type: well
+    at: [1, 1]
+    size: [7, 15]
+    title: well
+    running: binary_sensor.on
+    values:
+      - { label: Pump, entity: sensor.pump_power, decimals: 0 }
+  - id: hp
+    type: heat_pump
+    at: [12, 1]
+    size: [12, 15]
+    title: heat_pump
+    running: binary_sensor.on
+    main: { label: Heat, entity: sensor.heat, decimals: 1 }
+    values:
+      - { label: Power, entity: sensor.power, decimals: 2 }
+      - { label: COP, entity: sensor.cop }
+  - id: tank
+    type: tank
+    at: [28, 2]
+    size: [6, 13]
+    title: tank
+    running: binary_sensor.on
+    temperature: sensor.buffer
+    main: sensor.buffer
+  - id: box
+    type: box
+    at: [38, 1]
+    size: [10, 6]
+    title: box
+    running: binary_sensor.on
+    values:
+      - { label: Room, entity: sensor.room }
+      - { label: Valves, entity: sensor.valves, decimals: 0 }
+  - { id: pump, type: pump, at: [39, 11], running: binary_sensor.on }
+  - { id: valve, type: valve, at: [42, 11] }
+  - { id: valve3, type: valve3, at: [45, 11], position: { right: binary_sensor.on } }
+  - { id: junction, type: junction, at: [48, 11] }
+  - { id: fan, type: fan, at: [42, 15], running: binary_sensor.on }
+  - { id: l_pump, type: text, at: [39, 13.3], text: pump, style: small, align: middle }
+  - { id: l_valve, type: text, at: [42, 13.3], text: valve, style: small, align: middle }
+  - { id: l_valve3, type: text, at: [45, 13.3], text: valve3, style: small, align: middle }
+  - { id: l_junction, type: text, at: [48, 13.3], text: junction, style: small, align: middle }
+  - { id: l_fan, type: text, at: [44.4, 15.4], text: fan, style: small }
+  - { id: gauge, type: gauge, at: [51, 1], label: gauge, min: 20, max: 60, value: sensor.buffer }
+  - { id: gauge_b, type: gauge, at: [57, 1], label: bands, min: 0, max: 10, bands: [[0, green], [4, yellow], [7, red]], value: sensor.heat }
+  - id: button
+    type: button
+    at: [51, 7.5]
+    size: [11, 2.6]
+    title: button
+    sub: { text: tap me }
+    tap_action: { action: none }
+  - { id: v_value, type: value, at: [51, 12], label: value, value: sensor.room }
+  - { id: v_text, type: text, at: [51, 13.6], text: text, style: label }
+  - { id: divider, type: divider, at: [51, 15], size: [11, 0] }
+  - id: pv
+    type: pv
+    at: [1, 19]
+    title: pv
+    running: binary_sensor.on
+    main: sensor.pv
+  - id: grid
+    type: grid
+    at: [9, 19]
+    title: grid
+    main: sensor.grid
+  - id: house
+    type: house
+    at: [16, 19]
+    title: house
+    running: binary_sensor.on
+    main: sensor.house
+  - id: battery
+    type: battery
+    at: [24, 19]
+    title: battery
+    level: sensor.soc
+    charging: binary_sensor.on
+    main: sensor.battery_power
+  - id: hpu
+    type: heat_pump_unit
+    at: [30, 19]
+    size: [6.8, 6]
+    title: heat_pump_unit
+    running: binary_sensor.on
+    main: sensor.power
+  - id: wallbox
+    type: wallbox
+    at: [38, 19]
+    size: [9, 6]
+    title: wallbox
+    connected: binary_sensor.on
+    running: binary_sensor.on
+    main: sensor.charger
+  - id: ranking
+    type: ranking
+    at: [50, 18.5]
+    size: [13, 6.4]
+    title: ranking
+    entities: [sensor.dryer, sensor.oven, sensor.tv]
+    names: { sensor.dryer: Dryer, sensor.oven: Oven, sensor.tv: TV }
+    decimals: 0
+pipes:
+  - { from: well.supply, to: hp.source_in, medium: brine, flow: binary_sensor.on }
+  - { from: hp.source_out, to: well.return, medium: cold, flow: binary_sensor.on }
+  - { from: hp.flow, to: tank.in, medium: hot, flow: binary_sensor.on }
+  - { from: tank.out, to: hp.return, medium: cold, flow: binary_sensor.on }
+  - { from: tank.flow, to: pump.left, medium: warm, flow: binary_sensor.on }
+  - { from: pump.right, to: valve.left, medium: warm, flow: binary_sensor.on }
+  - { from: valve.right, to: valve3.left, medium: warm, flow: binary_sensor.on }
+  - { from: valve3.right, to: junction.left, medium: warm, flow: binary_sensor.on }
+  - { from: valve3.top, to: box.bottom:5, medium: warm }
+  - { from: pv.right, to: grid.left, medium: power, flow: binary_sensor.on }
+  - { from: grid.right, to: house.left, medium: power, flow: binary_sensor.on }
+  - { from: house.right, to: battery.left, medium: power, flow: binary_sensor.on }
+  - { from: battery.right, to: hpu.left, medium: power, flow: binary_sensor.on }
+  - { from: hpu.right, to: wallbox.left, medium: power, flow: binary_sensor.on }

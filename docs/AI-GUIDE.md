@@ -78,7 +78,7 @@ component next to them when they need a label.
 | `battery` | 4 x 6 | sides | `level` (state of charge in %) fills the cell and is printed inside; `charging` (condition) shows a bolt |
 | `heat_pump_unit` | 5 x 6 | sides | heat pump as a consumer symbol for energy diagrams (fan spins and heat waves glow with `running`); the big `heat_pump` box is for hydraulic diagrams |
 | `wallbox` | 4 x 6 | sides | EV charger; `connected` (condition) draws the car next to it, give the wallbox `size: [9, 6]` then |
-| `gauge` | 4 x 4.8 | – | round dial with needle: `value` (value spec), `min`, `max`, `label`, `ticks` |
+| `gauge` | 4 x 4.8 | – | round dial with needle: `value` (value spec), `min`, `max`, `label`, `ticks`, `bands` (coloured scale, `[[0, green], [3000, yellow], [6000, red]]`: each band runs up to the next one's start; `green`, `yellow`, `red` follow the theme, anything else is a CSS colour) |
 | `sun` | 12 x 5 | – | day arc with the sun at its current position, sunrise, sunset and elevation from `sun.sun` (or `entity`) |
 | `ranking` | 12 x 5.5 | – | the top `count` (default 3) of `entities` (or `match`) by current value, above `min`; `names: {entity: label}`, value keys such as `unit`, `decimals`, `scale` apply to all rows. For "biggest consumers right now" list the individual plugs, not totals |
 | `chart` | 20 x 7 | – | `series` over `range: [hours before, hours after]` now: each `{entity, attribute?, x?, y?, scale?, style: bars or line, color?, dashed?, label?}`; with `attribute` the points come from a list attribute (prices, forecasts; `x`/`y` name the fields), without it from the entity's history. `unit`, `decimals` label the y axis. Hovering shows the values of all series at that time, a tap opens the first series' entity |

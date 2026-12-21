@@ -10,7 +10,7 @@
     console.error("kraftwerk theme: load pipeworks-card first");
     return;
   }
-  const { P, esc, asSpec } = PW.helpers;
+  const { P, esc, asSpec, gaugeSpec, gaugeBands } = PW.helpers;
   const G = PW.grid;
 
   // Mosaic wall with a title plate in the top margin
@@ -49,6 +49,29 @@
       `<g class="kw-trefoil spin"><circle cx="${cx}" cy="${cy}" r="${r1}" style="fill: none; stroke: none"/>` +
       `<path d="${[0, 120, 240].map(blade).join(" ")}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.16}"/></g>` +
       PW.helpers.boxBody(c, ctx, { mainX: 5.1, mainTop: 3, rowsTop: 7.4 });
+  };
+
+  // Gauge as a square switchboard instrument: white face, black scale over the top, the pivot
+  // hidden under a black bar that carries the value
+  const gauge = (c, ctx) => {
+    const [w, h] = c.size;
+    const W = P(w), D = P(Math.min(w, h - (c.label ? 0.8 : 0))), x0 = (W - D) / 2;
+    const cx = W / 2, cy = D * 0.95, r = D * 0.68, sweep = 80;
+    const pt = (a, rr) => `${(cx + rr * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(cy - rr * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
+    let s = `<rect class="kw-bezel" x="${x0}" y="0" width="${D}" height="${D}" rx="2"/>`;
+    s += `<rect class="kw-face" x="${x0 + 4}" y="4" width="${D - 8}" height="${D - 8}" rx="1"/>`;
+    if (c.bands) s += gaugeBands(c, cx, cy, r - 3, 5, sweep);
+    s += `<path class="kw-scale" d="M${pt(-sweep / 2, r)} A${r} ${r} 0 0 1 ${pt(sweep / 2, r)}"/>`;
+    const n = (c.ticks ?? 4) * 2;
+    for (let i = 0; i <= n; i++) {
+      const a = -sweep / 2 + (sweep * i) / n;
+      s += `<path class="kw-scale" d="M${pt(a, r)} L${pt(a, i % 2 ? r - 5 : r - 9)}"/>`;
+    }
+    s += `<g ${ctx.bind("needle", gaugeSpec(c), { cx, cy, sweep })}><path class="kw-needle" d="M${cx} ${cy} L${cx} ${(cy - r - 2).toFixed(1)}"/></g>`;
+    s += `<rect class="kw-bezel" x="${x0 + 4}" y="${(D * 0.78).toFixed(1)}" width="${D - 8}" height="${(D * 0.22 - 4).toFixed(1)}"/>`;
+    s += ctx.text(asSpec(c.value), w / 2, (D * 0.78 + (D * 0.22 - 4) / 2 + 4.5) / PW.grid, "small kw-gv", "middle");
+    if (c.label) s += `<text class="label" x="${P(w / 2)}" y="${P(h - 0.2)}" text-anchor="middle">${esc(c.label)}</text>`;
+    return s;
   };
 
   const defs = `
@@ -126,6 +149,10 @@ text { letter-spacing: .3px; }
 .t-tank.on > .frame { filter: drop-shadow(0 0 8px var(--pw-warm)); }
 .kw-trefoil-bg { fill: #ffd600; stroke: #141714; stroke-width: 2.5; }
 .kw-trefoil { fill: #141714; }
+.kw-face { fill: #f4f2ea; }
+.kw-scale { fill: none; stroke: #141714; stroke-width: 1.6; }
+.kw-needle { stroke: #141714; stroke-width: 2.2; stroke-linecap: round; }
+.kw-gv { fill: #f4f4ef; font-family: "Share Tech Mono", monospace; }
 /* The well glows radioactive green and pulses, it is a power plant after all */
 .t-well .fill { fill: #39ff14 !important; animation: pd-slosh 3.2s ease-in-out infinite alternate, kw-rad 3.5s ease-in-out infinite alternate; }
 @keyframes kw-rad {
@@ -134,7 +161,7 @@ text { letter-spacing: .3px; }
 }
 @media (prefers-reduced-motion: reduce) { .warn .led, .t-well .fill { animation: none; } }`,
     temperature: [[20, "#1e88e5"], [40, "#fb8c00"], [60, "#e53935"]],
-    symbols: { button, heat_pump: heatPump },
+    symbols: { button, heat_pump: heatPump, gauge },
     chrome,
   });
 })();

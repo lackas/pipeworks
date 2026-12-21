@@ -35,5 +35,11 @@ r $A/agent-config.yaml $G/air-heat-pump-industrial-light.png --states $A/entitie
 for t in steampunk:false starship:true; do
   "$PY" tools/render_gif.py $G/src/charging-${t%%:*}.yaml $G/charging-${t%%:*}.gif --states $G/src/charging.csv --dark ${t##*:} --lang en --out-width 272 >/dev/null
 done
+# Component sheets for docs/components.md, made-up states
+C=$G/src/components
+for t in industrial neon steampunk starship blueprint kraftwerk; do
+  r "$(themed $t $C.yaml)" $G/components-$t.png --states $C.csv --width 1100
+  r "$(themed $t $C.yaml)" $G/components-$t-light.png --states $C.csv --width 1100 --dark false
+done
 rm -r "$T"
 echo "gallery rendered"
