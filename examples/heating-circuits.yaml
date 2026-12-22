@@ -55,7 +55,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_skyframe
   - label: ≥ 50 %
     color: hot
     when:
@@ -80,7 +82,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_skyframe
   - label: ≥ 50 %
     color: hot
     when:
@@ -105,7 +109,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_skyframe
   - label: ≥ 50 %
     color: hot
     when:
@@ -387,7 +393,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_terrassentur
   - label: ≥ 50 %
     color: hot
     when:
@@ -412,7 +420,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_terrassentur
   - label: ≥ 50 %
     color: hot
     when:
@@ -437,7 +447,9 @@ components:
   states:
   - label: Window open
     color: cold
-    when: false
+    when:
+      any:
+      - binary_sensor.hmip_fenster_og_terrassentur
   - label: ≥ 50 %
     color: hot
     when:

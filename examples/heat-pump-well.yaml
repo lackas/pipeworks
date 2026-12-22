@@ -191,7 +191,7 @@ components:
       - { label: Loops open, match: "sensor.hmip_hzk_og_*", agg: count, above: 0, of_total: true }
       # average valve opening over all circuits / over the open ones only
       - { label: Ø Valve, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_og_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_og_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
-      - { label: Windows open, entities: [binary_sensor.df_flur, binary_sensor.df_kuche, binary_sensor.df_treppenturm], agg: count, state: "on", of_total: true }
+      - { label: Windows open, entities: [binary_sensor.df_flur, binary_sensor.df_kuche, binary_sensor.df_treppenturm, binary_sensor.hmip_fenster_og_terrassentur, binary_sensor.hmip_fenster_og_skyframe], agg: count, state: "on", of_total: true }
   - id: ground
     type: box
     at: [45, 13.9]
@@ -217,7 +217,7 @@ components:
       - { label: Loops open, match: "sensor.hmip_hzk_kl_*", agg: count, above: 0, of_total: true }
       # average valve opening over all circuits / over the open ones only
       - { label: Ø Valve, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_kl_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_kl_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
-      - { label: Windows open, entities: [binary_sensor.hmip_fenster_kl_arbeitszimmer, binary_sensor.hmip_fenster_kl_gastezimmer, binary_sensor.hmip_fenster_kl_pool_links, binary_sensor.hmip_fenster_kl_pool_rechts, binary_sensor.hmip_fenster_kl_waschkuche], agg: count, state: "on", of_total: true }
+      - { label: Windows open, entities: [binary_sensor.hmip_fenster_kl_arbeitszimmer, binary_sensor.hmip_fenster_kl_gastezimmer, binary_sensor.hmip_fenster_kl_pool_links, binary_sensor.hmip_fenster_kl_pool_rechts, binary_sensor.hmip_fenster_kl_waschkuche, binary_sensor.hmip_fenster_kl_heizungskeller], agg: count, state: "on", of_total: true }
 
   # Footer
   - { id: footer_line, type: divider, at: [1, 31.6], size: [53, 0] }
