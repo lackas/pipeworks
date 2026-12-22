@@ -173,7 +173,8 @@ entity id or a mapping:
 | `text` | fixed text (combine with `when`/`else` for a status word) |
 | `format` | `time`, `date` or `datetime` for timestamp states and attributes, in the user's locale; times use the 24-hour clock unless the card sets `time_format: 12h` |
 | `trend` | instead of the value, show the rate of change over a window such as `15m` or `1h`, as "▲ +1,2 K/h". `threshold` sets the arrow dead band (default 0.5) |
-| `change` | value minus its value at `today` (midnight) or a window like `24h`; for counters such as compressor starts |
+| `change` | value minus its value at `today` (midnight) or a window like `24h`; for counters such as compressor starts. A `total_increasing` sensor that drops (a weekly sum, a new meter) counts as reset, so `change: today` on a weekly sum gives today's share |
+| `stat` | `min`, `max` or `avg` of the entity's history over `window` (default `today`, since midnight, or a window like `24h`); `avg` is weighted by time. For the outdoor low and high of the day: `parts: [{ entity: sensor.outdoor, stat: min }, { entity: sensor.outdoor, stat: max }]` |
 | `match` | glob over entity ids, for example `sensor.valve_og_*`, aggregated with `agg` |
 | `entities` | explicit list, aggregated with `agg` |
 | `agg` | `avg` (default), `min`, `max`, `sum`, `count`. With `count`, `above`/`below` filter numbers and `state: "on"` counts states (open windows); `of_total: true` shows "3 / 7" |
@@ -181,8 +182,8 @@ entity id or a mapping:
 | `tooltip` | text shown when the pointer rests on a row of a box or heat pump, for example what the two numbers of a `parts` row mean |
 
 `trend` works on an entity state or on an aggregate of states (`match`/`entities`, for example the
-average room temperature of a floor), not with `attribute` or `minus`; `change` only on a single
-entity. Unavailable values show as "–", unless `map` names them.
+average room temperature of a floor), not with `attribute` or `minus`; `change` and `stat` only on a
+single entity. Unavailable values show as "–", unless `map` names them.
 
 Raw states are rarely what a person wants to read. Binary sensors show "on"/"off": map them, for
 example `map: { "on": Burning, "off": "Off" }`. `map` is checked first, so it can also say why a

@@ -24,7 +24,7 @@ HA = os.environ.get("HA_URL", "http://homeassistant.local:8123")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
-async def fetch(ids, globs=()):
+async def fetch(ids, globs=(), hours=24):
     token = Path("~/src/.secrets/ha_token").expanduser().read_text().strip()
     async with aiohttp.ClientSession() as s:
         async with s.get(f"{HA}/api/states", headers={"Authorization": f"Bearer {token}"}) as r:
@@ -35,14 +35,14 @@ async def fetch(ids, globs=()):
             rx = re.compile("^" + re.escape(g).replace("\\*", ".*") + "$")
             ids += [k for k in known if rx.match(k)]
         ids = sorted({i for i in ids if i in known})
-        async with s.ws_connect(HA.replace("http", "ws") + "/api/websocket") as ws:
+        async with s.ws_connect(HA.replace("http", "ws") + "/api/websocket", max_msg_size=0) as ws:
             await ws.receive_json()
             await ws.send_json({"type": "auth", "access_token": token})
             await ws.receive_json()
             end = dt.datetime.now(dt.timezone.utc)
             await ws.send_json({
                 "id": 1, "type": "history/history_during_period",
-                "start_time": (end - dt.timedelta(hours=24)).isoformat(), "end_time": end.isoformat(),
+                "start_time": (end - dt.timedelta(hours=hours)).isoformat(), "end_time": end.isoformat(),
                 "entity_ids": ids, "minimal_response": True, "no_attributes": True,
             })
             hist = (await ws.receive_json())["result"]
@@ -78,7 +78,9 @@ def main():
             st[eid] = {"entity_id": eid, "state": state, "attributes": attrs, "last_updated": "2026-12-20T12:00:00+00:00"}
     else:
         globs = re.findall(r"match:\s*\"?([a-z_]+\.[a-z0-9_*]+)", cfg_text)
-        states, hist = asyncio.run(fetch(ids, globs))
+        # Longest window in the config (change: 7d), at least a day
+        hours = max([24] + [float(n) * {"h": 1, "d": 24}[u] + 1 for n, u in re.findall(r"(?:change|trend): *(\d+(?:\.\d+)?)([hd])\b", cfg_text)])
+        states, hist = asyncio.run(fetch(ids, globs, hours))
         st = {s["entity_id"]: s for s in states}
     extra = "".join(f'<script type="module" src="{Path(f).resolve().as_uri()}"></script>' for f in a.theme_file)
     w = a.width

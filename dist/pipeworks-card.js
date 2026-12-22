@@ -3,7 +3,7 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.18.0";
+const VERSION = "0.19.0";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use with the card's own
@@ -31,6 +31,7 @@ svg { display: block; width: 100%; height: auto; font-family: var(--pw-font); us
 .big { fill: var(--pw-value); font-size: 30px; font-weight: 700; }
 .mid { fill: var(--pw-value); font-size: 22px; font-weight: 700; }
 .small { fill: var(--pw-muted); font-size: 11px; }
+.pw-trend-up { fill: var(--pw-hot); } .pw-trend-down { fill: var(--pw-cold); } .pw-trend-flat { fill: var(--pw-ok); }
 .frame { fill: var(--pw-panel); stroke: var(--pw-frame); stroke-width: 1.5; }
 .symbol { fill: var(--pw-panel); stroke: var(--pw-symbol); stroke-width: 2; }
 .glyph { fill: var(--pw-symbol); }
@@ -247,6 +248,14 @@ function temperatureColor(scale, t) {
 // ---------------------------------------------------------------------------------------------
 // Small helpers
 
+// Start of a window: local midnight for "today", else now minus the duration
+function windowStart(w) {
+  if (w !== "today") return Date.now() - parseDuration(w);
+  const m = new Date();
+  m.setHours(0, 0, 0, 0);
+  return m.getTime();
+}
+
 function parseDuration(d) {
   if (typeof d === "number") return d * 1000;
   const m = /^(\d+(?:\.\d+)?)\s*(s|m|min|h|d)$/.exec(String(d).trim());
@@ -354,13 +363,22 @@ define("tank", {
     if (c.title) s += `<text class="title" x="${P(w / 2)}" y="${P(1.3)}" text-anchor="middle">${esc(c.title)}</text>`;
     // Status LED under the title, only where the value leaves room; the frame colour shows the state anyway
     if ((c.running !== undefined || c.warn !== undefined) && h * 0.45 >= 4) s += `<circle class="led" cx="${P(w / 2)}" cy="${P(2.2)}" r="5"/>`;
-    let y = h * 0.45;
+    // Tall tanks keep the value in the upper part, clear of a level line around the middle
+    let y = Math.min(h * 0.45, 4.6);
+    // Over a fill, main and sub sit on a plate in the panel colour so the level line never runs through them
+    let plate = "";
+    if (temp && (c.main || c.sub)) {
+      const fid = `tp-${ctx.uid}-${c.id}`;
+      s += `<filter id="${fid}" x="-0.08" y="-0.1" width="1.16" height="1.2"><feFlood style="flood-color: var(--pw-panel)"/>` +
+        `<feComposite in="SourceGraphic"/></filter>`;
+      plate = ` filter="url(#${fid})"`;
+    }
     if (c.main) {
       const m = asSpec(c.main);
       if (m.label) s += `<text class="label" x="${P(w / 2)}" y="${P(y - 1.4)}" text-anchor="middle">${esc(m.label)}</text>`;
-      s += ctx.text(m, w / 2, y, "mid", "middle");
+      s += `<g class="pw-plate"${plate}>${ctx.text(m, w / 2, y, "mid", "middle")}</g>`;
     }
-    if (c.sub) s += ctx.text(asSpec(c.sub), w / 2, y + 1.3, "small", "middle");
+    if (c.sub) s += `<g class="pw-plate"${plate}>${ctx.text(asSpec(c.sub), w / 2, y + 1.3, "small", "middle")}</g>`;
     y += 3;
     for (const row of c.values || []) {
       const r = asSpec(row);
@@ -809,7 +827,7 @@ define("timeline", {
         if (!st.label) continue;
         s += `<rect x="${P(x)}" y="${P(ly) - 9}" width="10" height="10" fill="${colorOf(st.color)}"/>`;
         s += `<text class="small" x="${P(x) + 15}" y="${P(ly)}">${esc(st.label)}</text>`;
-        x += 1.6 + st.label.length * 0.36;
+        x += 1.25 + st.label.length * 0.34;
       }
     }
     return s;
@@ -896,8 +914,8 @@ function validate(cfg) {
     if (typeof s !== "object" || Array.isArray(s)) fail(where, "expected an entity id or a mapping");
     if (s.decimals !== undefined && !(Number.isInteger(s.decimals) && s.decimals >= 0 && s.decimals <= 6)) fail(where, "decimals must be 0 to 6");
     for (const k of ["scale", "above", "below", "threshold"]) if (s[k] !== undefined && !isNum(s[k])) fail(where, `${k} must be a number`);
-    for (const k of ["trend", "change"]) {
-      if (s[k] === undefined || (k === "change" && s[k] === "today")) continue;
+    for (const k of ["trend", "change", "window"]) {
+      if (s[k] === undefined || (k !== "trend" && s[k] === "today")) continue;
       try {
         parseDuration(s[k]);
       } catch (e) {
@@ -908,6 +926,10 @@ function validate(cfg) {
       fail(where, "trend and change work on entity states only (no attribute or minus)");
     }
     if (s.change && (s.match || s.entities)) fail(where, "change works on a single entity only");
+    if (s.stat !== undefined) {
+      if (!["min", "max", "avg"].includes(s.stat)) fail(where, `unknown stat "${s.stat}", use min, max or avg`);
+      if (!s.entity || s.attribute || s.minus || s.trend || s.change) fail(where, "stat works on a single entity state, without trend or change");
+    }
     if (s.agg && !["avg", "min", "max", "sum", "count"].includes(s.agg)) fail(where, `unknown agg "${s.agg}"`);
     if (s.match && typeof s.match !== "string") fail(where, "match must be a glob string");
     for (const k of ["min", "max"]) if (s[k] !== undefined && !isNum(s[k])) spec(`${where}.${k}`, s[k]);
@@ -1445,7 +1467,7 @@ class PipeworksCard extends HTMLElement {
       else {
         ids(b.spec).forEach((id) => watch.add(id));
         if (b.spec.when !== undefined) walkCond(b.spec.when, (id) => watch.add(id));
-        if (b.spec.trend || b.spec.change) ids(b.spec).forEach((id) => hist.add(id));
+        if (b.spec.trend || b.spec.change || b.spec.stat) ids(b.spec).forEach((id) => hist.add(id));
         if (b.spec.duration !== undefined) walkCond(b.spec.duration, (id) => (hist.add(id), watch.add(id)));
         for (const se of b.kind === "chart" ? b.spec.series || [] : []) {
           watch.add(se.entity);
@@ -1455,7 +1477,7 @@ class PipeworksCard extends HTMLElement {
         for (const x of b.spec.parts || []) {
           const ps = asSpec(x);
           ids(ps).forEach((id) => watch.add(id));
-          if (ps.trend || ps.change) ids(ps).forEach((id) => hist.add(id));
+          if (ps.trend || ps.change || ps.stat) ids(ps).forEach((id) => hist.add(id));
           if (ps.when !== undefined) walkCond(ps.when, (id) => watch.add(id));
           if (ps.duration !== undefined) walkCond(ps.duration, (id) => (hist.add(id), watch.add(id)));
         }
@@ -1473,19 +1495,33 @@ class PipeworksCard extends HTMLElement {
     const end = Date.now();
     let span = 24 * 3600e3;
     for (const t of this._timelines) span = Math.max(span, (t.hours || 24) * 3600e3);
+    // Windows longer than the base span (change: 7d) load their entities in a second call, so a
+    // week of history is fetched only where it is needed
+    const long = {};
     for (const b of this._bindings) {
-      const w = b.spec.trend || (b.spec.change && b.spec.change !== "today" ? b.spec.change : null);
-      if (w) span = Math.max(span, parseDuration(w) + 60e3);
+      if (b.kind === "cls" || b.kind === "chart") continue;
+      for (const ps of [b.spec, ...(b.spec.parts || []).map(asSpec)]) {
+        const w = ps.trend || (ps.change && ps.change !== "today" ? ps.change : null) ||
+          (ps.stat && ps.window && ps.window !== "today" ? ps.window : null);
+        if (!w) continue;
+        const d = parseDuration(w) + 60e3;
+        if (d > span) this._ids(ps).forEach((id) => (long[id] = Math.max(long[id] || 0, d)));
+      }
     }
-    const start = end - span;
-    const res = await this._hass.callWS({
+    const fetch = (ids, d) => this._hass.callWS({
       type: "history/history_during_period",
-      start_time: new Date(start).toISOString(),
+      start_time: new Date(end - d).toISOString(),
       end_time: new Date(end).toISOString(),
-      entity_ids: [...this._histIds],
+      entity_ids: ids,
       minimal_response: true,
       no_attributes: true,
     });
+    const longIds = Object.keys(long);
+    const [base, ext] = await Promise.all([
+      fetch([...this._histIds].filter((id) => !(id in long)), span),
+      longIds.length ? fetch(longIds, Math.max(...Object.values(long))) : {},
+    ]);
+    const res = { ...base, ...ext };
     if (gen !== this._gen) return;
     this._hist = {};
     for (const [id, pts] of Object.entries(res)) {
@@ -1496,6 +1532,41 @@ class PipeworksCard extends HTMLElement {
   }
 
   // Historic numeric value: the state current at t; undefined if not covered or not numeric
+  // Increase of a total_increasing counter since `from`; a drop is a reset (weekly sums, meter swaps)
+  // and counts from zero, as in the HA statistics
+  _increase(id, from, before, now) {
+    let prev = before, sum = 0;
+    const step = (v) => {
+      sum += v >= prev ? v - prev : v;
+      prev = v;
+    };
+    for (const p of this._hist?.[id] || []) {
+      const v = parseFloat(p.s);
+      if (p.t > from && Number.isFinite(v)) step(v);
+    }
+    step(now);
+    return sum;
+  }
+
+  // Minimum, maximum or time-weighted mean of an entity from `from` until now
+  _stat(id, from, now, kind) {
+    if (!this._hist) return undefined;
+    let prevT = from, prevV = this._valueAt(id, from), area = 0, dur = 0, mn = now, mx = now;
+    const step = (t, v) => {
+      if (Number.isFinite(prevV)) {
+        area += prevV * (t - prevT);
+        dur += t - prevT;
+        mn = Math.min(mn, prevV);
+        mx = Math.max(mx, prevV);
+      }
+      prevT = t;
+      prevV = v;
+    };
+    for (const p of this._hist[id] || []) if (p.t > from) step(p.t, parseFloat(p.s));
+    step(Date.now(), now);
+    return { min: mn, max: mx, avg: dur ? area / dur : now }[kind];
+  }
+
   _valueAt(id, t) {
     let s;
     for (const p of this._hist?.[id] || []) {
@@ -1687,20 +1758,21 @@ class PipeworksCard extends HTMLElement {
       if (unit === undefined && !s.attribute) unit = st.attributes?.unit_of_measurement;
       if (s.minus) v -= this._num(s.minus);
     }
+    if (s.stat) {
+      const r = this._stat(s.entity, windowStart(s.window ?? "today"), v, s.stat);
+      if (r === undefined) return this._hist ? "–" : "…";
+      v = r;
+    }
     if (s.trend) {
       const win = parseDuration(s.trend);
       return this._trendText(v, this._valueAt(s.entity, Date.now() - win), win, s, unit);
     }
     if (s.change) {
-      let from;
-      if (s.change === "today") {
-        const m = new Date();
-        m.setHours(0, 0, 0, 0);
-        from = m.getTime();
-      } else from = Date.now() - parseDuration(s.change);
+      const from = windowStart(s.change);
       const before = this._valueAt(s.entity, from);
       if (before === undefined) return "–";
-      v -= before;
+      v = this._hass.states[s.entity]?.attributes?.state_class === "total_increasing"
+        ? this._increase(s.entity, from, before, v) : v - before;
     }
     if (s.scale !== undefined) v *= s.scale;
     if (s.abs) v = Math.abs(v);
@@ -1863,7 +1935,13 @@ class PipeworksCard extends HTMLElement {
         els.forEach((el) => el.classList.toggle(s.cls, on));
       } else if (b.kind === "text") {
         const t = this._value(s);
-        els.forEach((el) => el.textContent !== t && (el.textContent = t));
+        // A trend arrow gets its own colour: rising, falling or steady
+        const i = s.trend ? t.search(/[▲▼▶]/) : -1;
+        if (i >= 0) {
+          const dir = { "▲": "up", "▼": "down", "▶": "flat" }[t[i]];
+          const html = `${esc(t.slice(0, i))}<tspan class="pw-trend-${dir}">${t[i]}</tspan>${esc(t.slice(i + 1))}`;
+          els.forEach((el) => el.innerHTML !== html && (el.innerHTML = html));
+        } else els.forEach((el) => el.textContent !== t && (el.textContent = t));
       } else if (b.kind === "stop") {
         const v = s.entity ? this._num(s.entity, s.attribute) : NaN;
         els.forEach((el) => (el.style.stopColor = temperatureColor(theme.temperature, v)));

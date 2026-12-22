@@ -153,6 +153,8 @@ text { letter-spacing: .3px; }
 .kw-scale { fill: none; stroke: #141714; stroke-width: 1.6; }
 .kw-needle { stroke: #141714; stroke-width: 2.2; stroke-linecap: round; }
 .kw-gv { fill: #f4f4ef; font-family: "Share Tech Mono", monospace; }
+/* ok is red here (running), so a steady trend takes a plain green */
+.pw-trend-flat { fill: #43a047; }
 /* The well glows radioactive green and pulses, it is a power plant after all */
 .t-well .fill { fill: #39ff14 !important; animation: pd-slosh 3.2s ease-in-out infinite alternate, kw-rad 3.5s ease-in-out infinite alternate; }
 @keyframes kw-rad {

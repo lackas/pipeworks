@@ -5,7 +5,18 @@ title: HEATING PLANT
 size: [55, 37.5]
 max_height: calc(100vh - 120px)   # fit the screen height in a panel view
 components:
-  - { id: outdoor, type: value, at: [28, 1.6], label: Outdoor, value: sensor.cu401b_g_outside_temperature }
+  # outdoor now, plus low, high and mean since midnight
+  - id: outdoor
+    type: value
+    at: [20.5, 1.6]
+    label: Outdoor
+    value:
+      separator: "  "
+      parts:
+        - { entity: sensor.cu401b_g_outside_temperature, decimals: 1 }
+        - { entity: sensor.cu401b_g_outside_temperature, stat: min, decimals: 1, prefix: "↓", unit: "" }
+        - { entity: sensor.cu401b_g_outside_temperature, stat: max, decimals: 1, prefix: "↑", unit: "" }
+        - { entity: sensor.cu401b_g_outside_temperature, stat: avg, decimals: 1, prefix: "Ø ", unit: "" }
   - id: mode
     type: value
     at: [35, 1.6]
@@ -21,7 +32,7 @@ components:
     at: [1.2, 2.9]
     size: [52.6, 0.9]
     hours: 24
-    legend: [10.5, 1.6]
+    legend: [9.6, 1.6]
     off_label: Off
     states:
       - label: Hot water
@@ -36,13 +47,11 @@ components:
     size: [7, 19]
     title: WELL
     running: { entity: sensor.brunnenpumpe_stromverbrauch, above: 100 }
-    values:
-      - { label: Pump, entity: sensor.brunnenpumpe_stromverbrauch, decimals: 0 }
   - { id: prim_vl, type: value, at: [9.2, 16.2], label: Flow, stacked: true, value: sensor.cu401b_g_primary_circuit_supply_temperature }
   - { id: prim_rl, type: value, at: [9.2, 22.2], label: Return, stacked: true, value: sensor.cu401b_g_primary_circuit_return_temperature }
   - id: prim_dt
     type: value
-    at: [9.2, 25.5]
+    at: [9.2, 24.9]
     style: small
     value:
       entity: sensor.cu401b_g_primary_circuit_supply_temperature
@@ -50,12 +59,20 @@ components:
       prefix: "Δ "
       signed: true
       unit: K
+  # well pump; heat from the spread at 3000 l/h; water today from the pump energy (3000 l/h at ~383 W)
+  - { id: bp_strom, type: value, at: [9.2, 26.3], label: Pump, value: { entity: sensor.brunnenpumpe_stromverbrauch, decimals: 0 } }
+  - { id: entnahme, type: value, at: [9.2, 27.6], label: Extraction, value: { entity: sensor.well_heat_extraction, decimals: 1 } }
+  - id: wasser
+    type: value
+    at: [9.2, 28.9]
+    label: Water today
+    value: { entity: sensor.brunnenpumpe_energieverbrauch, change: today, scale: 7833, unit: l, decimals: 0 }
 
   # Heat pump
   - id: hp
     type: heat_pump
-    at: [14, 10]
-    size: [12, 15.5]
+    at: [14, 8.7]
+    size: [12, 16.8]
     title: HEAT PUMP
     running: binary_sensor.cu401b_g_compressor
     warn:
@@ -63,7 +80,7 @@ components:
         - { not: binary_sensor.cu401b_g_compressor }
         - { entity: sensor.brunnenpumpe_stromverbrauch, above: 100 }
     # well flow enters lower, leaving the top left for the fireplace
-    ports: { source_in: "left:8", source_out: "left:-1.5", return: "right:-1.5" }
+    ports: { source_in: "left:9.3", source_out: "left:-1.5", flow: "right:5.3", return: "right:-1.5" }
     main:
       label: Heat
       entity: sensor.wp_live_waermeleistung
@@ -75,6 +92,7 @@ components:
     values:
       - { label: Power, entity: sensor.wp_live_stromleistung, scale: 0.001, unit: kW, decimals: 2 }
       - { label: COP live, entity: sensor.wp_live_cop, when: binary_sensor.cu401b_g_compressor }
+      - { label: COP real, entity: sensor.hp_cop_with_well_pump, tooltip: including the well pump, when: binary_sensor.cu401b_g_compressor }
       - { label: Modulation, entity: sensor.cu401b_g_compressor_modulation, decimals: 0 }
       - { label: Primary pump, entity: sensor.cu401b_g_primary_circuit_pump_rotation, decimals: 0 }
       - label: Phase
@@ -86,7 +104,7 @@ components:
   - { id: sec_rl, type: value, at: [26.4, 22.2], label: Return, stacked: true, value: sensor.cu401b_g_return_temperature }
   - id: sec_dt
     type: value
-    at: [26.4, 25.5]
+    at: [26.4, 24.9]
     style: small
     value:
       entity: sensor.cu401b_g_secondary_circuit_supply_temperature
@@ -150,8 +168,8 @@ components:
     at: [33.5, 9.6]
     size: [5.5, 16]
     title: BUFFER
-    # max: the sight glass (steampunk) fills up to the flow target of the heating curve
-    temperature: { entity: sensor.cu401b_g_buffer_main_temperature, max: sensor.wp_vorlauf_soll }
+    # level: half = flow target of the heating curve, empty/full = 2 K below/above
+    temperature: { entity: sensor.cu401b_g_buffer_main_temperature, min: sensor.buffer_scale_low, max: sensor.buffer_scale_high }
     # on while the heat pump charges the buffer: compressor running, no hot water charge
     running: { all: [binary_sensor.cu401b_g_compressor, { not: binary_sensor.cu401b_g_dhw_charging }] }
     main: sensor.cu401b_g_buffer_main_temperature
@@ -172,7 +190,7 @@ components:
       - { label: Trend, match: "sensor.hmip_thermostat_og_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_og_*", agg: count, above: 0, of_total: true }
       # average valve opening over all circuits / over the open ones only
-      - { label: Ø Ventil, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_og_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_og_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
+      - { label: Ø Valve, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_og_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_og_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.df_flur, binary_sensor.df_kuche, binary_sensor.df_treppenturm], agg: count, state: "on", of_total: true }
   - id: ground
     type: box
@@ -185,7 +203,7 @@ components:
       - { label: Trend, match: "sensor.hmip_thermostat_eg_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_eg_*", agg: count, above: 0, of_total: true }
       # average valve opening over all circuits / over the open ones only
-      - { label: Ø Ventil, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_eg_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_eg_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
+      - { label: Ø Valve, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_eg_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_eg_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.hmip_fenster_eg_ankleide, binary_sensor.hmip_fenster_eg_badezimmer, binary_sensor.hmip_fenster_eg_kinderzimmer_1, binary_sensor.hmip_fenster_eg_kinderspielecke, binary_sensor.hmip_fenster_eg_kuche, binary_sensor.hmip_fenster_eg_kinderzimmer_2, binary_sensor.hmip_fenster_schlafzimmer, binary_sensor.hmip_shutter_contact_invisible], agg: count, state: "on", of_total: true }
   - id: basement
     type: box
@@ -198,28 +216,35 @@ components:
       - { label: Trend, match: "sensor.hmip_thermostat_kl_*_temperature", trend: 1h, threshold: 0.1, decimals: 2, small: true }
       - { label: Loops open, match: "sensor.hmip_hzk_kl_*", agg: count, above: 0, of_total: true }
       # average valve opening over all circuits / over the open ones only
-      - { label: Ø Ventil, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_kl_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_kl_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
+      - { label: Ø Valve, tooltip: "all circuits / open circuits only", separator: "/", parts: [{ match: "sensor.hmip_hzk_kl_*", decimals: 0, unit: "", suffix: "%" }, { match: "sensor.hmip_hzk_kl_*", above: 0, decimals: 0, unit: "", suffix: "%" }] }
       - { label: Windows open, entities: [binary_sensor.hmip_fenster_kl_arbeitszimmer, binary_sensor.hmip_fenster_kl_gastezimmer, binary_sensor.hmip_fenster_kl_pool_links, binary_sensor.hmip_fenster_kl_pool_rechts, binary_sensor.hmip_fenster_kl_waschkuche], agg: count, state: "on", of_total: true }
 
   # Gauges
-  - { id: g_hd, type: gauge, at: [14.3, 26.6], label: High pressure, min: 0, max: 40, value: sensor.cu401b_g_pressure }
-  - { id: g_nd, type: gauge, at: [18.3, 26.6], label: Low pressure, min: 0, max: 20, value: sensor.cu401b_g_pressure_2 }
-  - { id: g_hotgas, type: gauge, at: [22.3, 26.6], label: Hot gas, min: 0, max: 120, value: sensor.cu401b_g_temperature }
-  - { id: g_buffer, type: gauge, at: [27, 26.6], label: Buffer, min: 20, max: 60, value: sensor.cu401b_g_buffer_main_temperature }
-  - { id: g_hk, type: gauge, at: [31, 26.6], label: HC flow, min: 20, max: 50, value: sensor.cu401b_g_supply_temperature }
+  - { id: g_hd, type: gauge, at: [14.3, 29.4], label: High pressure, min: 0, max: 40, value: sensor.cu401b_g_pressure }
+  - { id: g_nd, type: gauge, at: [18.3, 29.4], label: Low pressure, min: 0, max: 20, value: sensor.cu401b_g_pressure_2 }
+  - { id: g_hotgas, type: gauge, at: [22.3, 29.4], label: Hot gas, min: 0, max: 120, value: sensor.cu401b_g_temperature }
+  - { id: g_buffer, type: gauge, at: [27, 29.4], label: Buffer, min: 20, max: 60, value: sensor.cu401b_g_buffer_main_temperature }
+  - { id: g_hk, type: gauge, at: [31, 29.4], label: HC flow, min: 20, max: 50, value: sensor.cu401b_g_supply_temperature }
 
   # Footer
   - { id: footer_line, type: divider, at: [1, 34.6], size: [53, 0] }
   - id: week_heating
     type: value
     at: [1.2, 36.2]
-    label: Week heating
-    value: { entity: sensor.wp_woche_waerme_heizen, decimals: 0 }
+    label: Heating
+    # today and 7 days from the weekly sum (the card handles the Monday reset); heat, not electricity
+    value:
+      parts:
+        - { entity: sensor.wp_woche_waerme_heizen, change: today, decimals: 0, suffix: " today" }
+        - { entity: sensor.wp_woche_waerme_heizen, change: 7d, decimals: 0, suffix: " 7 days" }
   - id: week_dhw
     type: value
     at: [20, 36.2]
-    label: Week hot water
-    value: { entity: sensor.wp_woche_waerme_warmwasser, decimals: 0 }
+    label: Hot water
+    value:
+      parts:
+        - { entity: sensor.wp_woche_waerme_warmwasser, change: today, decimals: 0, suffix: " today" }
+        - { entity: sensor.wp_woche_waerme_warmwasser, change: 7d, decimals: 0, suffix: " 7 days" }
   - id: starts
     type: value
     at: [41.5, 36.2]

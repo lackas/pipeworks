@@ -153,6 +153,8 @@ text { font-size: 17px; }
 .t-button.on .tm-btn-text, .t-button.click:hover .tm-btn-text { fill: var(--pw-bg); }
 .t-button.click:active { filter: none; } .t-button.click:active .tm-btn { fill: var(--pw-value); }
 :host([mode="dark"]) text { filter: drop-shadow(0 0 2.5px var(--pw-tm-glow)); }
+/* The plate behind tank values blurs together with the glow; the glow reads well enough on its own */
+.pw-plate { filter: none; }
 :host([mode="dark"]) .t-box > .title, :host([mode="dark"]) .t-heat_pump > .title { filter: url(#tm-gap) drop-shadow(0 0 2.5px var(--pw-tm-glow)); }
 /* Scanlines and a dark rim on the phosphor screen */
 :host([mode="dark"]) ha-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
