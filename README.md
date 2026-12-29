@@ -96,8 +96,7 @@ publicly, send it to me by mail ([christian@lackas.net](mailto:christian@lackas.
 Pipeworks is young. Until version 1.0 the config format can still change; such changes are named
 in the release notes, together with what to adjust.
 
-From the Marketplace: add `https://github.com/lackas/pipeworks` as a custom repository of type
-Dashboard, then install Pipeworks.
+From the Marketplace: search for Pipeworks and install it.
 
 By hand: copy the contents of `dist/` to `/config/www/pipeworks/` and add
 `/local/pipeworks/pipeworks-card.js` as a dashboard resource (JavaScript module).
