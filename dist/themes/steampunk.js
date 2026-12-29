@@ -153,7 +153,7 @@
     wheel(14, 5) + wheel(38, 8) + wheel(60, 8) + wheel(80, 5) +
     `<path d="M38 31 H60" stroke="#8a6a35" stroke-width="2.5" stroke-linecap="round"/>` +
     `<circle class="sp-steam" cx="82" cy="-5" r="4"/><circle class="sp-steam sp-steam2" cx="82" cy="-5" r="4"/>`;
-  const wallbox = (c, ctx) => PD.helpers.base("wallbox", { ...c, _vehicle: loco }, ctx);
+  const wallbox = (c, ctx) => PD.helpers.base("wallbox", c, ctx, { vehicle: loco });
   // Timeline bars get a polished-metal sheen across the whole bar
   const timeline = (c, ctx) => PD.helpers.base("timeline", c, ctx) +
     `<rect width="${P(c.size[0])}" height="${P(c.size[1])}" fill="url(#sp-sheen)" pointer-events="none"/>`;

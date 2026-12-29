@@ -114,7 +114,7 @@
     `<path class="cd-awning" d="M12 11 Q17 16 22 11 Q27 16 32 11 Q37 16 42 11 Q47 16 52 11 Q54 13 56 11 V8 H12 Z"/>` +
     `<path class="cd-cone" d="M28 -3 L40 -3 L34 7 Z"/><circle class="cd-scoop" cx="34" cy="-7" r="6.5"/><circle class="cd-pop" cx="36" cy="-13" r="2"/>` +
     [22, 80].map((x) => `<g class="spin"><circle class="cd-wheel" cx="${x}" cy="28" r="6.5"/><path class="cd-icing-line" style="stroke-width: 1.5" d="M${x} 23.5 V32.5 M${x - 4.5} 28 H${x + 4.5}"/></g>`).join("");
-  const wallbox = (c, ctx) => PW.helpers.base("wallbox", { ...c, _vehicle: van }, ctx);
+  const wallbox = (c, ctx) => PW.helpers.base("wallbox", c, ctx, { vehicle: van });
 
   // Gauge as a donut with a bite at the bottom, where the value sits. The frosting carries the
   // colour bands, sprinkles on top, and a lollipop is the needle.

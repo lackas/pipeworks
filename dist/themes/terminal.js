@@ -73,7 +73,7 @@
     `<text class="small tm-copy" x="46" y="12">COPY</text>` +
     `<rect class="symbol" x="46" y="17" width="50" height="9"/>` +
     `<rect class="glyph tm-bar" x="48" y="19" width="46" height="5"/>`;
-  const wallbox = (c, ctx) => PW.helpers.base("wallbox", { ...c, _vehicle: floppy }, ctx);
+  const wallbox = (c, ctx) => PW.helpers.base("wallbox", c, ctx, { vehicle: floppy });
 
   // Battery as a text progress bar [████░░░░]: blocks between brackets, lit up to the charge,
   // the percentage under it. Its background covers the pipe ends, which meet the brackets.

@@ -3,7 +3,7 @@
 // diagram written by hand or by an AI always gets the same look. Looks are themes (CSS variables
 // plus optional symbol overrides), the bundled one is "industrial".
 
-const VERSION = "0.19.0";
+const VERSION = "0.19.1";
 const G = 20; // one grid unit in SVG pixels
 const HISTORY_REFRESH_MS = 5 * 60e3;
 // Themes shipped as separate files next to this one, loaded on first use with the card's own
@@ -637,7 +637,7 @@ define("wallbox", {
   sideY: (c) => (c.title ? 1.6 : 0) + 2.6 / 2,
   size: [4, 6],
   ports: {},
-  draw: (c, ctx) => {
+  draw: (c, ctx, art = {}) => {
     const w = P(c.size[0]);
     const car = c.connected !== undefined;
     const m = car ? 20 : w / 2 - 6;
@@ -647,8 +647,8 @@ define("wallbox", {
       const cw = Math.max(60, w - 52), k = cw / 100;
       carSvg = `<g class="ev" ${ctx.cls(c.connected, "ev-on")}>` +
         `<g class="ev-car" transform="translate(${w - cw - 2} 14) scale(${k.toFixed(3)})">` +
-        // Themes draw their own vehicle in the same 100 x 34 box (_vehicle, experimental)
-        (c._vehicle ? c._vehicle + "</g>" :
+        // Themes draw their own vehicle in the same 100 x 34 box (art.vehicle, experimental)
+        (art.vehicle ? art.vehicle + "</g>" :
         `<path class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" d="M4 24 Q4 16 14 15 L30 14 Q38 4 52 4 L66 4 Q76 4 84 14 L94 16 Q98 17 98 24 L98 27 L4 27 Z"/>` +
         `<path class="glyph" style="opacity: .5" d="M34 14 Q40 7 52 7 L57 7 L57 14 Z M60 7 L66 7 Q73 7 79 14 L60 14 Z"/>` +
         [24, 78].map((x) => `<g class="spin"><circle class="symbol" style="stroke-width: ${(2 / k).toFixed(2)}" cx="${x}" cy="28" r="6.5"/>` +
@@ -850,7 +850,8 @@ function pipe(d, medium, attrs = "", extraCls = "") {
 const HELPERS = {
   P, esc, asSpec, boxBody, symbolLayout, pipe,
   // Draw a built-in component, for themes that decorate rather than replace a symbol
-  base: (type, c, ctx) => COMPONENTS[type].draw(c, ctx),
+  // (art: its own markup, for the wallbox { vehicle }; never part of the config)
+  base: (type, c, ctx, art) => COMPONENTS[type].draw(c, ctx, art),
   valvePort, gaugeGeometry, gaugeSpec, gaugeBands, bandAt,
 };
 
@@ -907,6 +908,9 @@ function validate(cfg) {
   const ids = new Set();
   const color = (where, c) => {
     if (c !== undefined && c !== "off" && !MEDIA.includes(c) && !COLOR_RE.test(c) && !/^[a-z-]+$/.test(c)) fail(where, `invalid colour "${c}"`);
+  };
+  const medium = (where, k, v) => {
+    if (v !== undefined && !MEDIA.includes(v) && !COLOR_RE.test(v)) fail(where, `${k} must be one of ${MEDIA.join(", ")} or a colour`);
   };
   const spec = (where, s) => {
     if (s === undefined || typeof s === "string") return;
@@ -975,7 +979,8 @@ function validate(cfg) {
     if (!c || !ID_RE.test(String(c.id ?? ""))) fail(where, "id is required (letters, digits, _ and -)");
     if (ids.has(c.id)) fail(where, "duplicate id");
     ids.add(c.id);
-    if (!COMPONENTS[c.type]) fail(where, `unknown type "${c.type}". Known: ${Object.keys(COMPONENTS).join(", ")}`);
+    // A list such as [timeline] would find the component but skip the checks for its type below
+    if (typeof c.type !== "string" || !Object.hasOwn(COMPONENTS, c.type)) fail(where, `unknown type "${c.type}". Known: ${Object.keys(COMPONENTS).join(", ")}`);
     if (!isPoint(c.at)) fail(where, "at: [x, y] in grid units is required");
     if (c.size !== undefined && !(isPoint(c.size) && c.size.every((v) => v >= 0))) fail(where, "size must be [width, height]");
     const flat = ["value", "text", "divider"].includes(c.type) || COMPONENTS[c.type].inline !== undefined;
@@ -984,6 +989,7 @@ function validate(cfg) {
     if (c.fill_to !== undefined || c.fill_min !== undefined) fail(where, "fill_to and fill_min were replaced by min and max inside temperature, e.g. temperature: {entity: sensor.x, max: 50}");
     if (c.type === "button" && (c.title === undefined || c.tap_action === undefined)) fail(where, "a button needs title and tap_action");
     for (const k of ["ticks", "count"]) if (c[k] !== undefined && !(Number.isInteger(c[k]) && c[k] > 0)) fail(where, `${k} must be a whole number above 0`);
+    for (const k of ["medium", "return_medium"]) medium(where, k, c[k]);
     if (c.hours !== undefined && !(isNum(c.hours) && c.hours > 0)) fail(where, "hours must be a number above 0");
     if (c.style !== undefined && !STYLES.includes(c.style)) fail(where, `style must be one of ${STYLES.join(", ")}`);
     if (c.align !== undefined && !["start", "middle", "end"].includes(c.align)) fail(where, "align must be start, middle or end");
@@ -1058,7 +1064,7 @@ function validate(cfg) {
     if (p.via !== undefined && (p.route !== undefined || p.bend !== undefined)) fail(where, "via already fixes the route; drop route and bend");
     if (p.bend !== undefined && !isNum(p.bend)) fail(where, "bend must be a number");
     if (p.route !== undefined && !["h", "v"].includes(p.route)) fail(where, "route must be h or v");
-    if (p.medium !== undefined && !MEDIA.includes(p.medium) && !COLOR_RE.test(p.medium)) fail(where, `medium must be one of ${MEDIA.join(", ")} or a colour`);
+    medium(where, "medium", p.medium);
     cond(`${where}.flow`, p.flow);
     cond(`${where}.reverse`, p.reverse);
   });

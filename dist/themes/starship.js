@@ -114,7 +114,7 @@
     `<rect class="ss-pod" x="4" y="28" width="64" height="7" rx="3.5"/>` +
     `<path class="ss-warp" d="M9 31.5 H58"/>` +
     `<rect class="ss-core ss-glow" x="60" y="28" width="10" height="7" rx="3.5"/>`;
-  const wallbox = (c, ctx) => PW.helpers.base("wallbox", { ...c, _vehicle: shuttle }, ctx);
+  const wallbox = (c, ctx) => PW.helpers.base("wallbox", c, ctx, { vehicle: shuttle });
   // Button: two-part pill, coloured end cap and a long block with the label at its right end
   const button = (c, ctx) => {
     const [gw, gh] = c.size;
